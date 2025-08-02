@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>NotificationProjet.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">maVille</a> &gt; <a href="index.source.html" class="el_package">ca.udem.maville</a> &gt; <span class="el_source">NotificationProjet.java</span></div><h1>NotificationProjet.java</h1><pre class="source lang-java linenums">package ca.udem.maville;
+
+public class NotificationProjet extends Notification {
+    private final Projet projet;
+    private String numero;
+
+    /**
+     * Construit une notification liée à un projet donné.
+     *
+     * @param projet     Le projet concerné par la notification.
+     * @param descriptif Le contenu du message de notification.
+     */
+    public NotificationProjet(Projet projet, String descriptif){
+<span class="fc" id="L14">        super(descriptif);</span>
+<span class="fc" id="L15">        this.projet = projet;</span>
+<span class="fc" id="L16">    }</span>
+
+    /**
+     * Retourne le projet concerné par cette notification.
+     *
+     * @return Objet {@link Projet} associé.
+     */
+    public Projet getProjet() {
+<span class="fc" id="L24">        return this.projet;</span>
+    }
+
+    /**
+     * Définit le numéro de référence de cette notification.
+     *
+     * @param numero Numéro à associer.
+     */
+    public void setNumero(String numero) {
+<span class="nc" id="L33">        this.numero = numero;</span>
+<span class="nc" id="L34">    }</span>
+
+    /**
+     * Retourne une représentation textuelle complète de la notification.
+     *
+     * @return Chaîne qui contient les détails du projet et du message.
+     */
+    @Override
+    public String toString() {
+<span class="fc" id="L43">        return &quot;Cette notification concerne le projet :&quot; + this.projet.getTitre() + &quot;\n&quot; +</span>
+<span class="fc" id="L44">                &quot;Quartier concerné :&quot; + this.projet.getQuartier() + &quot;\n&quot; +</span>
+<span class="fc" id="L45">                &quot;Date d'émission : &quot; + getDate() + &quot;\n&quot; +</span>
+<span class="fc" id="L46">                &quot;Message : \n&quot; + getDescriptif();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>

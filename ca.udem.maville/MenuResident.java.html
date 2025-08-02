@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MenuResident.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">maVille</a> &gt; <a href="index.source.html" class="el_package">ca.udem.maville</a> &gt; <span class="el_source">MenuResident.java</span></div><h1>MenuResident.java</h1><pre class="source lang-java linenums">package ca.udem.maville;
+import java.io.IOException;
+import java.util.List;
+import java.util.Scanner;
+<span class="nc" id="L5">public class MenuResident {</span>
+
+    /**
+     * Cette methode permet d'afficher les différentes options dans le menu des résidents.
+     * @param scanner Il s'agit du scanner pour l'entrée des données.
+     * @param resident Il s'agit de l'instanciation de la classe Resident.
+     * @throws IOException Si le fichier JSON contenant les informations est indisponible.
+     **/
+    public static void afficherMenu(Scanner scanner, Resident resident) throws IOException {
+<span class="nc" id="L14">        ResidentController residentController = new ResidentController(resident,scanner);</span>
+<span class="nc" id="L15">        System.out.println(&quot;Bienvenue &quot;+ resident.getNom());</span>
+        while (true) {
+<span class="nc" id="L17">            System.out.println(&quot;\nMenu Résident :&quot; );</span>
+<span class="nc" id="L18">            System.out.println(&quot;1. Gestions des projets.&quot;);</span>
+<span class="nc" id="L19">            System.out.println(&quot;2. Effectuer un signalement.&quot;);</span>
+<span class="nc" id="L20">            System.out.println(&quot;3. Gestions des notifications.&quot;);</span>
+<span class="nc" id="L21">            System.out.println(&quot;4. Retour au menu principal.&quot;);</span>
+<span class="nc" id="L22">            System.out.print(&quot;Votre choix : &quot;);</span>
+<span class="nc" id="L23">            String choix = scanner.nextLine();</span>
+
+<span class="nc bnc" id="L25" title="All 5 branches missed.">            switch (choix) {</span>
+                case &quot;1&quot;:
+<span class="nc" id="L27">                    gestionProjets(scanner,residentController);</span>
+<span class="nc" id="L28">                    break;</span>
+                case &quot;2&quot;:
+<span class="nc" id="L30">                    residentController.signalement();</span>
+<span class="nc" id="L31">                    break;</span>
+                case &quot;3&quot;:
+<span class="nc" id="L33">                    gestionNotifications(scanner,residentController);</span>
+<span class="nc" id="L34">                    break;</span>
+                case &quot;4&quot;:
+<span class="nc" id="L36">                    System.out.println(&quot;-----------------------------------------------------------------------------------------------------------------------&quot;);</span>
+<span class="nc" id="L37">                    return;</span>
+                default:
+<span class="nc" id="L39">                    System.out.println(&quot;Choix invalide.&quot;);</span>
+            }
+<span class="nc" id="L41">        }</span>
+    }
+
+    /**
+     * Cette methode effectue les manipulations relatives à la gestion des notifications. C'est-à-dire afficher les
+     * notifications et permettre les abonnements.
+     * @param scanner Il s'agit du scanner pour l'entrée des données.
+     * @param controller Il s'agit de l'instanciation de la classe ResidentController.
+     * @throws IOException Si le fichier JSON contenant les informations est indisponible.
+     **/
+    private static void gestionNotifications(Scanner scanner, ResidentController controller) throws IOException {
+        while (true) {
+<span class="nc" id="L53">            System.out.println(&quot;-----------------------------------------------------------------------------------------------------------------------&quot;);</span>
+<span class="nc" id="L54">            System.out.println(&quot;Gestion des notifications :&quot;);</span>
+<span class="nc" id="L55">            System.out.println(&quot;1. Voir vos notifications (&quot;+controller.notificationsNumber()+&quot;).&quot;);</span>
+<span class="nc" id="L56">            System.out.println(&quot;2. S'abonner à des notifications.&quot;);</span>
+<span class="nc" id="L57">            System.out.println(&quot;3. Retour au menu principal &quot;);</span>
+<span class="nc" id="L58">            System.out.print(&quot;Votre choix : &quot;);</span>
+<span class="nc" id="L59">            String choix = scanner.nextLine();</span>
+
+<span class="nc bnc" id="L61" title="All 4 branches missed.">            switch (choix) {</span>
+                case &quot;1&quot;:
+<span class="nc" id="L63">                    controller.voirNotification();</span>
+<span class="nc" id="L64">                    break;</span>
+                case &quot;2&quot;:
+<span class="nc" id="L66">                    System.out.println(&quot;\n---------------------------------------------------&lt;Préférences de notifications&gt;---------------------------------------------------\n&quot;);</span>
+<span class="nc" id="L67">                    controller.abonnement();</span>
+<span class="nc" id="L68">                    break;</span>
+                case &quot;3&quot;:
+<span class="nc" id="L70">                    System.out.println(&quot;-----------------------------------------------------------------------------------------------------------------------&quot;);</span>
+<span class="nc" id="L71">                    return;</span>
+                default:
+<span class="nc" id="L73">                    System.out.println(&quot;Choix invalide.&quot;);</span>
+            }
+<span class="nc" id="L75">        }</span>
+    }
+
+    /**
+     * Cette methode effectue les options relatives à la consultation des projets.
+     * @param scanner Il s'agit du scanner pour l'entrée des données.
+     * @param controller Il s'agit de l'instanciation de la classe PrestataireController.
+     * @throws IOException Si le fichier JSON contenant les informations est indisponible.
+     **/
+    private static void gestionProjets(Scanner scanner, ResidentController controller) throws IOException {
+        while (true) {
+<span class="nc" id="L86">            System.out.println(&quot;-----------------------------------------------------------------------------------------------------------------------&quot;);</span>
+<span class="nc" id="L87">            System.out.println(&quot;Gestion des projets en cours :&quot;);</span>
+<span class="nc" id="L88">            System.out.println(&quot;1. Consulter les travaux en cours.&quot;);</span>
+<span class="nc" id="L89">            System.out.println(&quot;2. Consulter les travaux a venir (les trois prochains mois).&quot;);</span>
+<span class="nc" id="L90">            System.out.println(&quot;3. Filtrer les projets par quartier.&quot;);</span>
+<span class="nc" id="L91">            System.out.println(&quot;4. Filtrer les projets par type.&quot;);</span>
+<span class="nc" id="L92">            System.out.println(&quot;5. Retour au menu principal &quot;);</span>
+<span class="nc" id="L93">            System.out.print(&quot;Votre choix : &quot;);</span>
+<span class="nc" id="L94">            String choix = scanner.nextLine();</span>
+            List&lt;Projet&gt; projets;
+
+<span class="nc bnc" id="L97" title="All 6 branches missed.">            switch (choix) {</span>
+                case &quot;1&quot;:
+<span class="nc" id="L99">                    System.out.println(&quot;-----------------------------------------------------------------------------------------------------------------------&quot;);</span>
+<span class="nc" id="L100">                    System.out.println(&quot;Entraves en cours :\n&quot;);</span>
+<span class="nc" id="L101">                    controller.voirEntraves();</span>
+<span class="nc" id="L102">                    System.out.println(&quot;-----------------------------------------------------------------------------------------------------------------------&quot;);</span>
+<span class="nc" id="L103">                    System.out.println(&quot;\nProjets en cours :\n&quot;);</span>
+<span class="nc bnc" id="L104" title="All 2 branches missed.">                    for(Projet projet : controller.convertJsonToProject()){</span>
+<span class="nc" id="L105">                        System.out.println(projet);</span>
+<span class="nc" id="L106">                    }</span>
+<span class="nc" id="L107">                    break;</span>
+                case &quot;2&quot;:
+<span class="nc" id="L109">                    projets = controller.triProjetMois();</span>
+<span class="nc bnc" id="L110" title="All 2 branches missed.">                    if(!projets.isEmpty()){</span>
+<span class="nc" id="L111">                        System.out.println(&quot;\n-----------------------------------------------------------------------------------------------------------------------&quot;);</span>
+<span class="nc" id="L112">                        System.out.println(&quot;\nProjets en cours :\n&quot;);</span>
+<span class="nc bnc" id="L113" title="All 2 branches missed.">                        for (Projet projet : projets){</span>
+<span class="nc" id="L114">                            System.out.println(projet);</span>
+<span class="nc" id="L115">                        }</span>
+                    }
+                    break;
+                case &quot;3&quot;:
+<span class="nc" id="L119">                    projets = controller.triProjetQuartier();</span>
+<span class="nc bnc" id="L120" title="All 2 branches missed.">                    if(!projets.isEmpty()){</span>
+<span class="nc" id="L121">                        System.out.println(&quot;\n-----------------------------------------------------------------------------------------------------------------------&quot;);</span>
+<span class="nc" id="L122">                        System.out.println(&quot;\nProjets en cours :\n&quot;);</span>
+<span class="nc bnc" id="L123" title="All 2 branches missed.">                        for (Projet projet : projets){</span>
+<span class="nc" id="L124">                            System.out.println(projet);</span>
+<span class="nc" id="L125">                        }</span>
+                    }
+                    break;
+                case &quot;4&quot;:
+<span class="nc" id="L129">                    projets = controller.triProjetType();</span>
+<span class="nc bnc" id="L130" title="All 2 branches missed.">                    if(!projets.isEmpty()){</span>
+<span class="nc" id="L131">                        System.out.println(&quot;\n-----------------------------------------------------------------------------------------------------------------------&quot;);</span>
+<span class="nc" id="L132">                        System.out.println(&quot;\nProjets en cours :\n&quot;);</span>
+<span class="nc bnc" id="L133" title="All 2 branches missed.">                        for (Projet projet : projets){</span>
+<span class="nc" id="L134">                            System.out.println(projet);</span>
+<span class="nc" id="L135">                        }</span>
+                    }
+                    break;
+                case &quot;5&quot;:
+<span class="nc" id="L139">                    System.out.println(&quot;-----------------------------------------------------------------------------------------------------------------------&quot;);</span>
+<span class="nc" id="L140">                    return;</span>
+                default:
+<span class="nc" id="L142">                    System.out.println(&quot;Choix invalide.&quot;);</span>
+            }
+<span class="nc" id="L144">        }</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>

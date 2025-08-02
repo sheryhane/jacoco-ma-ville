@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Main.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">maVille</a> &gt; <a href="index.source.html" class="el_package">ca.udem.maville</a> &gt; <span class="el_source">Main.java</span></div><h1>Main.java</h1><pre class="source lang-java linenums">package ca.udem.maville;
+
+import java.io.IOException;
+
+/**
+ * Point d'entrée de l'application MaVille.
+ * Cette classe initialise le serveur local, charge les données de base (signalements, candidatures),
+ * puis lance le menu principal en ligne de commande pour l'interaction utilisateur.
+ */
+<span class="nc" id="L10">public class Main {</span>
+
+    /**
+     * Méthode principale de l'application.
+     * elle démarre le serveur local en arrière-plan
+     * elle initialise les données de signalements et de candidatures à partir des fichiers JSON
+     * Affiche le menu principal de l'application en CLI
+     *
+     * @param args Arguments de la ligne de commande (non utilisés)
+     * @throws IOException En cas d’erreur de lecture/écriture sur les fichiers de données
+     */
+    public static void main(String[] args) throws IOException {
+<span class="nc" id="L22">        Thread serverThread = new Thread(Server::start);</span>
+<span class="nc" id="L23">        Server.initializerSignalements();</span>
+<span class="nc" id="L24">        Server.initializerCandidatures();</span>
+
+<span class="nc" id="L26">        serverThread.setDaemon(true);</span>
+<span class="nc" id="L27">        serverThread.start();</span>
+
+<span class="nc" id="L29">        System.out.println(&quot;Bienvenue dans l'application MaVille - Gestion des travaux publics à Montréal&quot;);</span>
+<span class="nc" id="L30">        MenuPrincipal.afficherMenu();</span>
+<span class="nc" id="L31">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>

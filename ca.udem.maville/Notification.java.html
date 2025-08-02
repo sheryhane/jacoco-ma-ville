@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Notification.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">maVille</a> &gt; <a href="index.source.html" class="el_package">ca.udem.maville</a> &gt; <span class="el_source">Notification.java</span></div><h1>Notification.java</h1><pre class="source lang-java linenums">package ca.udem.maville;
+
+import java.time.LocalDate;
+
+/**
+ * Représente une notification envoyée à un utilisateur dans l'application MaVille.
+ * Une notification contient un descriptif, une date, et un profil cible (résident, prestataire, ou agent STPM).
+ */
+public class Notification{
+    private String descriptif;
+    private String date;
+    private Profils profil;
+
+    /**
+     * Le constructeur principal. Il initialise la notification avec un descriptif et la date du jour.
+     *
+     * @param descriptif Description de la notification.
+     */
+<span class="fc" id="L19">    public Notification(String descriptif){</span>
+<span class="fc" id="L20">        this.descriptif = descriptif;</span>
+<span class="fc" id="L21">        this.date = LocalDate.now().toString();</span>
+<span class="fc" id="L22">    }</span>
+
+    /**
+     * Retourne le texte descriptif de la notification.
+     *
+     * @return Texte descriptif.
+     */
+    public String getDescriptif() {
+<span class="fc" id="L30">        return descriptif;</span>
+    }
+
+    /**
+     * Retourne la date d’émission de la notification.
+     *
+     * @return Date au format ISO.
+     */
+    public String getDate() {
+<span class="fc" id="L39">        return date;</span>
+    }
+
+    /**
+     * Retourne le profil utilisateur cible de la notification.
+     *
+     * @return Profil associé.
+     */
+    public Profils getProfil() {
+<span class="nc" id="L48">        return profil;</span>
+    }
+
+    /**
+     * Modifie la date de la notification.
+     *
+     * @param date Nouvelle date.
+     */
+    public void setDate(String date) {
+<span class="fc" id="L57">        this.date = date;</span>
+<span class="fc" id="L58">    }</span>
+
+    /**
+     * Définit le profil utilisateur cible de la notification.
+     *
+     * @param profil Profil à associer à la notification.
+     */
+    public void setProfil(Profils profil) {
+<span class="nc" id="L66">        this.profil = profil;</span>
+<span class="nc" id="L67">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>

@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Projet.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">maVille</a> &gt; <a href="index.source.html" class="el_package">ca.udem.maville</a> &gt; <span class="el_source">Projet.java</span></div><h1>Projet.java</h1><pre class="source lang-java linenums">package ca.udem.maville;
+
+import java.time.LocalDate;
+
+/**
+ * Représente un projet qui a été accepté suite à une candidature.
+ */
+public class Projet {
+    private String titre;
+    private String probleme;
+    private String description;
+    private TypeTravaux typeTravaux;
+    private String quartier;
+    private LocalDate debut;
+    private LocalDate fin;
+    private String cout;
+    private Statut statut;
+    private String numero;
+
+    /**
+     * Construit un projet à partir d'une {@link Candidature} acceptée.
+     * @param candidature la candidature à l'origine du projet.
+     */
+<span class="fc" id="L24">    public Projet(Candidature candidature){</span>
+<span class="fc" id="L25">        this.titre = candidature.getTitre();</span>
+<span class="fc" id="L26">        this.probleme = candidature.getProbleme();</span>
+<span class="fc" id="L27">        this.description = candidature.getDescription();</span>
+<span class="fc" id="L28">        this.typeTravaux = candidature.getTypeTravaux();</span>
+<span class="fc" id="L29">        this.quartier = candidature.getLieu();</span>
+<span class="fc" id="L30">        this.debut = candidature.getDebut();</span>
+<span class="fc" id="L31">        this.fin = candidature.getFin();</span>
+<span class="fc" id="L32">        this.numero = candidature.getNumero();</span>
+<span class="fc" id="L33">        this.cout = candidature.getCout();</span>
+<span class="fc" id="L34">        this.statut = Statut.PREVU;</span>
+<span class="fc" id="L35">    }</span>
+
+    /**
+     * Modifie la description du projet.
+     * @param description la nouvelle description.
+     */
+    public void setDescription(String description) {
+<span class="nc" id="L42">        this.description = description;</span>
+<span class="nc" id="L43">    }</span>
+
+    /**
+     * Modifie la date de fin du projet.
+     * @param fin la nouvelle date de fin.
+     */
+    public void setFin(LocalDate fin) {
+<span class="nc" id="L50">        this.fin = fin;</span>
+<span class="nc" id="L51">    }</span>
+
+    /**
+     * Met à jour le statut du projet.
+     * @param statut le nouveau statut.
+     */
+    public void setStatut(Statut statut) {
+<span class="fc" id="L58">        this.statut = statut;</span>
+<span class="fc" id="L59">    }</span>
+
+    /** @return le titre du projet */
+    public String getTitre() {
+<span class="fc" id="L63">        return titre;</span>
+    }
+
+    /** @return la description du projet */
+    public String getDescription() {
+<span class="fc" id="L68">        return description;</span>
+    }
+
+    /** @return le problème ciblé par le projet */
+    public String getProbleme() {
+<span class="fc" id="L73">        return probleme;</span>
+    }
+
+    /** @return le statut actuel du projet */
+    public Statut getStatut() {
+<span class="fc" id="L78">        return statut;</span>
+    }
+
+    /** @return le coût estimé du projet */
+    public String getCout() {
+<span class="fc" id="L83">        return cout;</span>
+    }
+
+    /** @return la date de début du projet */
+    public LocalDate getDebut() {
+<span class="fc" id="L88">        return debut;</span>
+    }
+
+    /** @return la date de fin du projet */
+    public LocalDate getFin() {
+<span class="fc" id="L93">        return fin;</span>
+    }
+
+    /** @return le quartier concerné par le projet */
+    public String getQuartier() {
+<span class="fc" id="L98">        return quartier;</span>
+    }
+
+    /** @return le type de travaux prévus */
+    public TypeTravaux getTypeTravaux() {
+<span class="fc" id="L103">        return typeTravaux;</span>
+    }
+
+    /** @return le numéro d'entreprise du prestataire */
+    public String getNumero() {
+<span class="fc" id="L108">        return numero;</span>
+    }
+
+    /**
+     * Retourne une représentation textuelle du projet.
+     * @return une chaîne descriptive du projet.
+     */
+    @Override
+    public String toString() {
+<span class="nc" id="L117">        return &quot;Projet : \n&quot; +</span>
+                &quot;Titre du projet : &quot; + titre + &quot;\n&quot;+
+                &quot;Problèmes ciblés : &quot; + probleme + &quot;\n&quot; +
+                &quot;Description du projet : \n&quot; + description + &quot;\n&quot; +
+<span class="nc" id="L121">                &quot;Type de travaux : &quot; + typeTravaux.toString() + &quot;\n&quot; +</span>
+                &quot;Quartier : &quot; + quartier + &quot;\n&quot; +
+                &quot;Date de début : &quot; + debut + &quot;\n&quot; +
+                &quot;Date de fin : &quot; + fin + &quot;\n&quot; +
+                &quot;Statut : &quot; + statut + &quot;\n&quot; +
+                &quot;Coût estimé : &quot; + cout + &quot;\n&quot; +
+                &quot;Numéro d'entreprise du prestataire : &quot; + numero + &quot;\n&quot;;
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>

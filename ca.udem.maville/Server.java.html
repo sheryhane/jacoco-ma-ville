@@ -1,0 +1,480 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Server.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">maVille</a> &gt; <a href="index.source.html" class="el_package">ca.udem.maville</a> &gt; <span class="el_source">Server.java</span></div><h1>Server.java</h1><pre class="source lang-java linenums">package ca.udem.maville;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import io.javalin.Javalin;
+import java.io.*;
+import java.net.URL;
+import io.javalin.http.Context;
+
+import java.net.URLConnection;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+<span class="nc" id="L19">public class Server {</span>
+
+<span class="nc" id="L21">    static Javalin app = Javalin.create().start(6666);</span>
+<span class="nc" id="L22">    static ObjectMapper objectMapper = new ObjectMapper();</span>
+    static final String path = &quot;data/&quot;;
+    static final String PATH_REQUEST = path + &quot;entraves.json&quot;;
+
+    public static void start(){
+<span class="nc" id="L27">        app.post(&quot;/ajouter-candidature&quot;, ctx-&gt;{</span>
+<span class="nc" id="L28">            Map&lt;String, Object&gt; nouvelleCandidature = objectMapper.readValue(ctx.body(), new TypeReference&lt;&gt;() {});</span>
+<span class="nc" id="L29">            List&lt;Map&lt;String, Object&gt;&gt; candidatures = chargerCandidatures();</span>
+<span class="nc" id="L30">            candidatures.add(nouvelleCandidature);</span>
+<span class="nc" id="L31">            ajoutCandidature(candidatures);</span>
+<span class="nc" id="L32">            ctx.status(201).result(&quot;Candidature soumise !&quot;);</span>
+<span class="nc" id="L33">        });</span>
+<span class="nc" id="L34">        app.post(&quot;/ajout-signalement&quot;, ctx-&gt;{</span>
+<span class="nc" id="L35">            Map&lt;String, Object&gt; nouveauSignalement = objectMapper.readValue(ctx.body(), new TypeReference&lt;&gt;() {});</span>
+<span class="nc" id="L36">            List&lt;Map&lt;String, Object&gt;&gt; signalements = chargerSignalements();</span>
+<span class="nc" id="L37">            signalements.add(nouveauSignalement);</span>
+<span class="nc" id="L38">            ajoutSignalement(signalements);</span>
+<span class="nc" id="L39">            ctx.status(201).result(&quot;Signalement soumis !&quot;);</span>
+<span class="nc" id="L40">        });</span>
+<span class="nc" id="L41">        app.post(&quot;/update-projet&quot;, ctx-&gt; {</span>
+<span class="nc" id="L42">            Map&lt;String, Object&gt; newProject = objectMapper.readValue(ctx.body(), new TypeReference&lt;&gt;() {});</span>
+<span class="nc" id="L43">            List&lt;Map&lt;String,Object&gt;&gt; projets = chargerProjets();</span>
+<span class="nc" id="L44">            projets.add(newProject);</span>
+<span class="nc" id="L45">            ajoutProjets(projets);</span>
+<span class="nc" id="L46">            ctx.status(201).result(&quot;Projet soumis !&quot;);</span>
+<span class="nc" id="L47">        });</span>
+<span class="nc" id="L48">        app.post(&quot;/envoi-notif-projets&quot;, ctx -&gt; {</span>
+<span class="nc" id="L49">            Map&lt;String, Object&gt; notification = objectMapper.readValue(ctx.body(), new TypeReference&lt;&gt;() {});</span>
+<span class="nc" id="L50">            List&lt;Map&lt;String,Object&gt;&gt; notifications = chargerNotificationsProjets();</span>
+<span class="nc" id="L51">            notifications.add(notification);</span>
+<span class="nc" id="L52">            ajoutNotificationProjet(notifications);</span>
+<span class="nc" id="L53">            ctx.status(201).result(&quot;Notification envoyée !&quot;);</span>
+<span class="nc" id="L54">        });</span>
+<span class="nc" id="L55">        app.post(&quot;/envoi-notif-signalement&quot;, ctx -&gt;{</span>
+<span class="nc" id="L56">            Map&lt;String, Object&gt; notification = objectMapper.readValue(ctx.body(), new TypeReference&lt;&gt;() {});</span>
+<span class="nc" id="L57">            List&lt;Map&lt;String,Object&gt;&gt; notifications = chargerNotificationsSignalements();</span>
+<span class="nc" id="L58">            notifications.add(notification);</span>
+<span class="nc" id="L59">            ajoutNotificationSignalement(notifications);</span>
+<span class="nc" id="L60">            ctx.status(201).result(&quot;Notification envoyée !&quot;);</span>
+<span class="nc" id="L61">        });</span>
+<span class="nc" id="L62">        app.get(&quot;/entraves&quot;,Server::getEntraves);</span>
+<span class="nc" id="L63">    }</span>
+
+    // Methodes relatives aux entraves.
+    private static void getEntraves(Context ctx){
+        try {
+<span class="nc" id="L68">            String url =&quot;https://donnees.montreal.ca/api/3/action/datastore_search?resource_id=cc41b532-f12d-40fb-9f55-eb58c9a2b12b&quot;;</span>
+<span class="nc" id="L69">            String reponse = dataAPI(url);</span>
+<span class="nc" id="L70">            List&lt;Entrave&gt; entraves = apiInfosTableau(reponse);</span>
+<span class="nc" id="L71">            ctx.json(entraves);</span>
+<span class="nc" id="L72">        }catch (Exception e){</span>
+<span class="nc" id="L73">            ctx.status(500).result(&quot;Erreur lors de la récupération des données&quot;);</span>
+<span class="nc" id="L74">        }</span>
+<span class="nc" id="L75">    }</span>
+    private static String dataAPI(String URL){
+<span class="nc" id="L77">        StringBuilder sb = new StringBuilder();</span>
+        try{
+<span class="nc" id="L79">            URLConnection connection = new URL(URL).openConnection();</span>
+<span class="nc" id="L80">            connection.connect();</span>
+
+<span class="nc" id="L82">            BufferedReader r = new BufferedReader(new InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8));</span>
+            String line ;
+<span class="nc bnc" id="L84" title="All 2 branches missed.">            while ((line = r.readLine()) != null){</span>
+<span class="nc" id="L85">                sb.append(line);</span>
+            }
+<span class="nc" id="L87">        } catch (IOException e) {</span>
+<span class="nc" id="L88">            System.out.println(&quot;Erreur lors de la récupération des données&quot;);</span>
+<span class="nc" id="L89">        }</span>
+<span class="nc" id="L90">        return sb.toString();</span>
+    }
+    private static List&lt;Entrave&gt; apiInfosTableau(String sb) throws IOException {
+<span class="nc" id="L93">        ObjectMapper objectMapper = new ObjectMapper();</span>
+<span class="nc" id="L94">        Object json = objectMapper.readValue(sb, Object.class);</span>
+<span class="nc" id="L95">        objectMapper.writerWithDefaultPrettyPrinter().writeValue(new File(PATH_REQUEST), json);</span>
+<span class="nc" id="L96">        JsonNode jsonNode = objectMapper.readTree(new File(PATH_REQUEST)).get(&quot;result&quot;).get(&quot;records&quot;);</span>
+
+<span class="nc" id="L98">        List&lt;Entrave&gt; entraves = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L99" title="All 2 branches missed.">        for(JsonNode jsonNode1 : jsonNode){</span>
+<span class="nc" id="L100">            String id = jsonNode1.get(&quot;id&quot;).asText();</span>
+<span class="nc" id="L101">            String arrondissement = jsonNode1.get(&quot;boroughid&quot;).asText();</span>
+<span class="nc" id="L102">            String idTravail = jsonNode1.get(&quot;currentstatus&quot;).asText();</span>
+<span class="nc" id="L103">            String motif = jsonNode1.get(&quot;reason_category&quot;).asText();</span>
+<span class="nc" id="L104">            String typePrestataire = jsonNode1.get(&quot;submittercategory&quot;).asText();</span>
+<span class="nc" id="L105">            String nomPrestataire = jsonNode1.get(&quot;organizationname&quot;).asText();</span>
+
+<span class="nc" id="L107">            String debut = jsonNode1.get(&quot;duration_start_date&quot;).asText();</span>
+<span class="nc" id="L108">            String fin = jsonNode1.get(&quot;duration_end_date&quot;).asText();</span>
+
+<span class="nc" id="L110">            Entrave entrave = new Entrave(id,arrondissement,idTravail,motif,typePrestataire,nomPrestataire,debut,fin);</span>
+<span class="nc" id="L111">            entraves.add(entrave);</span>
+<span class="nc" id="L112">        }</span>
+<span class="nc" id="L113">        return entraves;</span>
+    }
+
+    // Methodes relatives aux candidatures.
+    protected static List&lt;Map&lt;String,Object&gt;&gt; chargerCandidatures() throws IOException {
+<span class="nc" id="L118">        return objectMapper.readValue(new File(path + &quot;candidatures.json&quot;), new TypeReference&lt;&gt;() {});</span>
+    }
+    private static void ajoutCandidature(List&lt;Map&lt;String, Object&gt;&gt; candidatures) throws IOException {
+<span class="nc" id="L121">        objectMapper.writeValue(new File(path + &quot;candidatures.json&quot;),candidatures);</span>
+<span class="nc" id="L122">    }</span>
+
+    // Methodes relatives aux projets.
+    protected static List&lt;Map&lt;String,Object&gt;&gt; chargerProjets() throws IOException{
+<span class="nc" id="L126">        return objectMapper.readValue(new File(path + &quot;projets.json&quot;), new TypeReference&lt;&gt;() {});</span>
+    }
+    private static void ajoutProjets(List&lt;Map&lt;String, Object&gt;&gt; projets) throws IOException {
+<span class="nc" id="L129">        objectMapper.writeValue(new File(path + &quot;projets.json&quot;),projets);</span>
+<span class="nc" id="L130">    }</span>
+
+    // Methodes relatives aux notifications des projets.
+    protected static List&lt;Map&lt;String,Object&gt;&gt; chargerNotificationsProjets() throws IOException{
+<span class="nc" id="L134">        return objectMapper.readValue(new File(path + &quot;notifications_projets.json&quot;), new TypeReference&lt;&gt;() {});</span>
+    }
+    private static void ajoutNotificationProjet(List&lt;Map&lt;String,Object&gt;&gt; notifications) throws IOException {
+<span class="nc" id="L137">        objectMapper.writeValue(new File(path + &quot;notifications_projets.json&quot;), notifications);</span>
+<span class="nc" id="L138">    }</span>
+
+    //Methodes relatives aux notifications des signalements.
+    protected static List&lt;Map&lt;String,Object&gt;&gt; chargerNotificationsSignalements() throws IOException{
+<span class="nc" id="L142">        return objectMapper.readValue(new File(path + &quot;notifications_signalements.json&quot;), new TypeReference&lt;&gt;() {});</span>
+    }
+    private static void ajoutNotificationSignalement(List&lt;Map&lt;String,Object&gt;&gt; notifications) throws IOException {
+<span class="nc" id="L145">        objectMapper.writeValue(new File(path + &quot;notifications_signalements.json&quot;), notifications);</span>
+<span class="nc" id="L146">    }</span>
+
+    //Methodes relatives aux signalements.
+    protected static List&lt;Map&lt;String,Object&gt;&gt; chargerSignalements() throws IOException{
+<span class="nc" id="L150">        return objectMapper.readValue(new File(path + &quot;signalements.json&quot;), new TypeReference&lt;&gt;() {});</span>
+    }
+    private static void ajoutSignalement(List&lt;Map&lt;String,Object&gt;&gt; signalements) throws IOException {
+<span class="nc" id="L153">        objectMapper.writeValue(new File(path + &quot;signalements.json&quot;), signalements);</span>
+<span class="nc" id="L154">    }</span>
+
+    //Initialisations des profils.
+    public static List&lt;Resident&gt; initializerResidents(){
+        String nom1,nom2,nom3,nom4,nom5;
+        String residence1,residence2,residence3,residence4,residence5;
+
+<span class="nc" id="L161">        nom1 = &quot;Elara Vensari&quot;;</span>
+<span class="nc" id="L162">        residence1 = &quot;Rosemont–La Petite-Patrie&quot;;</span>
+<span class="nc" id="L163">        Resident resident1 = new Resident(nom1,residence1);</span>
+<span class="nc" id="L164">        resident1.addAbonnement(&quot;Villeray–Saint-Michel–Parc-Extension&quot;);</span>
+<span class="nc" id="L165">        resident1.addAbonnement(&quot;Le Plateau-Mont-Royal&quot;);</span>
+
+<span class="nc" id="L167">        nom2 =&quot;Jules Montrevault&quot;;</span>
+<span class="nc" id="L168">        residence2 =&quot;Plateau-Mont-Royal&quot;;</span>
+<span class="nc" id="L169">        Resident resident2 = new Resident(nom2,residence2);</span>
+<span class="nc" id="L170">        resident2.addAbonnement(&quot;Le Sud-Ouest&quot;);</span>
+<span class="nc" id="L171">        resident2.addAbonnement(&quot;Ville-Marie&quot;);</span>
+
+<span class="nc" id="L173">        nom3 = &quot;Kael Thornwick&quot;;</span>
+<span class="nc" id="L174">        residence3 = &quot;Rosemont–La Petite-Patrie&quot;;</span>
+<span class="nc" id="L175">        Resident resident3 = new Resident(nom3,residence3);</span>
+<span class="nc" id="L176">        resident3.addAbonnement(&quot;Côte-des-Neiges–Notre-Dame-de-Grâce&quot;);</span>
+<span class="nc" id="L177">        resident3.addAbonnement(&quot;Mercier–Hochelaga-Maisonneuve&quot;);</span>
+
+<span class="nc" id="L179">        nom4 = &quot;Naya Solène&quot;;</span>
+<span class="nc" id="L180">        residence4 = &quot;Verdun&quot;;</span>
+<span class="nc" id="L181">        Resident resident4 = new Resident(nom4,residence4);</span>
+<span class="nc" id="L182">        resident4.addAbonnement(&quot;Ville-Marie&quot;);</span>
+<span class="nc" id="L183">        resident4.addAbonnement(&quot;Rivière-des-Prairies–Pointe-aux-Trembles&quot;);</span>
+
+<span class="nc" id="L185">        nom5 = &quot;Tarek Hossan&quot;;</span>
+<span class="nc" id="L186">        residence5 = &quot;Montréal-Nord&quot;;</span>
+<span class="nc" id="L187">        Resident resident5 = new Resident(nom5,residence5);</span>
+<span class="nc" id="L188">        resident5.addAbonnement(&quot;Saint-Léonard&quot;);</span>
+<span class="nc" id="L189">        resident5.addAbonnement(&quot;Anjou&quot;);</span>
+
+<span class="nc" id="L191">        List&lt;Resident&gt; residents = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L192">        residents.add(resident1);</span>
+<span class="nc" id="L193">        residents.add(resident2);</span>
+<span class="nc" id="L194">        residents.add(resident3);</span>
+<span class="nc" id="L195">        residents.add(resident4);</span>
+<span class="nc" id="L196">        residents.add(resident5);</span>
+
+<span class="nc" id="L198">        return residents;</span>
+    }
+    public static List&lt;Prestataire&gt; initializerPrestataires(){
+        String nom1,nom2,nom3,nom4,nom5;
+        String type1,type2,type3,type4,type5;
+        String numero1,numero2,numero3,numero4,numero5;
+
+<span class="nc" id="L205">        nom1 = &quot;Béton &amp; Compagnie&quot;;</span>
+<span class="nc" id="L206">        type1 = &quot;Entreprise spécialisée en travaux de béton&quot;;</span>
+<span class="nc" id="L207">        numero1 = &quot;789456123&quot;;</span>
+<span class="nc" id="L208">        Prestataire prestataire1 = new Prestataire(nom1,type1,numero1);</span>
+<span class="nc" id="L209">        prestataire1.addAbonnementQuartier(&quot;Anjou&quot;);</span>
+<span class="nc" id="L210">        prestataire1.addAbonnementQuartier(&quot;Villeray–Saint-Michel–Parc-Extension&quot;);</span>
+<span class="nc" id="L211">        prestataire1.addAbonnementQuartier(&quot;Lachine&quot;);</span>
+
+<span class="nc" id="L213">        nom2 = &quot;Structures Horizon&quot;;</span>
+<span class="nc" id="L214">        type2 = &quot;Entreprise de génie civil et charpente métallique&quot;;</span>
+<span class="nc" id="L215">        numero2 = &quot;852963741&quot;;</span>
+<span class="nc" id="L216">        Prestataire prestataire2 = new Prestataire(nom2,type2,numero2);</span>
+<span class="nc" id="L217">        prestataire2.addAbonnementQuartier(&quot;Montréal-Nord&quot;);</span>
+<span class="nc" id="L218">        prestataire2.addAbonnementQuartier(&quot;LaSalle&quot;);</span>
+<span class="nc" id="L219">        prestataire2.addAbonnementQuartier(&quot;Ahuntsic-Cartierville&quot;);</span>
+
+<span class="nc" id="L221">        nom3 = &quot;Groupe Axium Construction&quot;;</span>
+<span class="nc" id="L222">        type3 = &quot;Entrepreneur général en construction&quot;;</span>
+<span class="nc" id="L223">        numero3 = &quot;951753369&quot;;</span>
+<span class="nc" id="L224">        Prestataire prestataire3 = new Prestataire(nom3,type3,numero3);</span>
+<span class="nc" id="L225">        prestataire3.addAbonnementQuartier(&quot;Le Sud-Ouest&quot;);</span>
+<span class="nc" id="L226">        prestataire3.addAbonnementQuartier(&quot;Côte-des-Neiges–Notre-Dame-de-Grâce&quot;);</span>
+<span class="nc" id="L227">        prestataire3.addAbonnementQuartier(&quot;Outremont&quot;);</span>
+
+<span class="nc" id="L229">        nom4 = &quot;Maçonnerie Nova&quot;;</span>
+<span class="nc" id="L230">        type4 = &quot;Entreprise spécialiste en maçonnerie&quot;;</span>
+<span class="nc" id="L231">        numero4 = &quot;634289517&quot;;</span>
+<span class="nc" id="L232">        Prestataire prestataire4 = new Prestataire(nom4,type4,numero4);</span>
+<span class="nc" id="L233">        prestataire4.addAbonnementQuartier(&quot;Le Plateau-Mont-Royal&quot;);</span>
+<span class="nc" id="L234">        prestataire4.addAbonnementQuartier(&quot;Ville-Marie&quot;);</span>
+<span class="nc" id="L235">        prestataire4.addAbonnementQuartier(&quot;Rosemont–La Petite-Patrie&quot;);</span>
+
+<span class="nc" id="L237">        nom5 = &quot;ÉcoBâtir Solutions&quot;;</span>
+<span class="nc" id="L238">        type5 = &quot;Entreprise de construction écologique et durable&quot;;</span>
+<span class="nc" id="L239">        numero5 = &quot;712845096&quot;;</span>
+<span class="nc" id="L240">        Prestataire prestataire5 = new Prestataire(nom5,type5,numero5);</span>
+<span class="nc" id="L241">        prestataire5.addAbonnementQuartier(&quot;Mercier–Hochelaga-Maisonneuve&quot;);</span>
+<span class="nc" id="L242">        prestataire5.addAbonnementQuartier(&quot;Verdun&quot;);</span>
+<span class="nc" id="L243">        prestataire5.addAbonnementQuartier(&quot;Saint-Laurent&quot;);</span>
+
+<span class="nc" id="L245">        List&lt;Prestataire&gt; prestataires = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L246">        prestataires.add(prestataire1);</span>
+<span class="nc" id="L247">        prestataires.add(prestataire2);</span>
+<span class="nc" id="L248">        prestataires.add(prestataire3);</span>
+<span class="nc" id="L249">        prestataires.add(prestataire4);</span>
+<span class="nc" id="L250">        prestataires.add(prestataire5);</span>
+
+<span class="nc" id="L252">        return prestataires;</span>
+    }
+
+    public static void initializerSignalements() throws IOException {
+        String lieu1,lieu2,lieu3,lieu4,lieu5;
+        String description1,description2,description3,description4,description5;
+<span class="nc" id="L258">        List&lt;Map&lt;String, Object&gt;&gt; signalements = chargerSignalements();</span>
+<span class="nc" id="L259">        List&lt;Map&lt;String, Object&gt;&gt; notifications = chargerNotificationsSignalements();</span>
+
+<span class="nc bnc" id="L261" title="All 2 branches missed.">        if(signalements.size()&lt;5){</span>
+
+
+<span class="nc" id="L264">            lieu1 = &quot;Ahuntsic-Cartierville&quot;;</span>
+<span class="nc" id="L265">            description1 = &quot;Une grosse fissure transversale s’est formée sur la chaussée, causant des secousses importantes pour les véhicules qui passent. Le problème semble empirer avec les jours de pluie. Il n’y a aucune signalisation pour avertir les automobilistes.&quot;;</span>
+<span class="nc" id="L266">            Resident resident1 = initializerResidents().getFirst();</span>
+<span class="nc" id="L267">            Signalement signalement1 = new Signalement(resident1,lieu1,description1);</span>
+<span class="nc" id="L268">            signalement1.setPriorite(&quot;Priorité : Élevée&quot;);</span>
+<span class="nc" id="L269">            Map&lt;String, Object&gt; nouveauSignalement1 = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L270">            nouveauSignalement1.put(&quot;Lieu&quot;, lieu1);</span>
+<span class="nc" id="L271">            nouveauSignalement1.put(&quot;Description&quot;, description1);</span>
+<span class="nc" id="L272">            nouveauSignalement1.put(&quot;Resident&quot;, resident1.getNom());</span>
+<span class="nc" id="L273">            nouveauSignalement1.put(&quot;Priorite&quot;, &quot;Priorité : Élevée&quot;);</span>
+<span class="nc" id="L274">            signalements.add(nouveauSignalement1);</span>
+
+<span class="nc" id="L276">            Map&lt;String, Object&gt; nouveauMessage1 = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L277">            nouveauMessage1.put(&quot;Signalement&quot;,lieu1);</span>
+<span class="nc" id="L278">            nouveauMessage1.put(&quot;Descriptif&quot;, &quot;Ajout d'une nouvelle signalisation par :&quot; + resident1.getNom());</span>
+<span class="nc" id="L279">            nouveauMessage1.put(&quot;Date&quot;, LocalDate.now().toString());</span>
+<span class="nc" id="L280">            nouveauMessage1.put(&quot;Profil&quot;, Profils.PRESTATAIRE);</span>
+<span class="nc" id="L281">            notifications.add(nouveauMessage1);</span>
+
+<span class="nc" id="L283">            lieu2 = &quot;Plateau-Mont-Royal&quot;;</span>
+<span class="nc" id="L284">            description2 = &quot;Les feux de circulation sont défectueux à une grande intersection. Depuis deux jours, le feu pour piétons reste constamment rouge, obligeant les gens à traverser au hasard. Cela crée un risque élevé d’accident, surtout en heure de pointe.&quot;;</span>
+<span class="nc" id="L285">            Resident resident2 = initializerResidents().get(1);</span>
+<span class="nc" id="L286">            Map&lt;String, Object&gt; nouveauSignalement2 = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L287">            nouveauSignalement2.put(&quot;Lieu&quot;, lieu2);</span>
+<span class="nc" id="L288">            nouveauSignalement2.put(&quot;Description&quot;, description2);</span>
+<span class="nc" id="L289">            nouveauSignalement2.put(&quot;Resident&quot;, resident2.getNom());</span>
+<span class="nc" id="L290">            nouveauSignalement2.put(&quot;Priorite&quot;, &quot;&quot;);</span>
+<span class="nc" id="L291">            signalements.add(nouveauSignalement2);</span>
+
+<span class="nc" id="L293">            Map&lt;String, Object&gt; nouveauMessage2 = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L294">            nouveauMessage2.put(&quot;Signalement&quot;,lieu2);</span>
+<span class="nc" id="L295">            nouveauMessage2.put(&quot;Descriptif&quot;, &quot;Ajout d'une nouvelle signalisation par :&quot; + resident2.getNom());</span>
+<span class="nc" id="L296">            nouveauMessage2.put(&quot;Date&quot;, LocalDate.now().toString());</span>
+<span class="nc" id="L297">            nouveauMessage2.put(&quot;Profil&quot;, Profils.PRESTATAIRE);</span>
+<span class="nc" id="L298">            notifications.add(nouveauMessage2);</span>
+
+<span class="nc" id="L300">            lieu3 = &quot;Rosemont–La Petite-Patrie&quot;;</span>
+<span class="nc" id="L301">            description3 = &quot;Un nid-de-poule très profond rend une portion de route dangereuse pour les cyclistes et les automobilistes. Plusieurs véhicules ralentissent brusquement, causant un ralentissement anormal de la circulation. Il semble que ce trou soit là depuis plusieurs semaines.&quot;;</span>
+<span class="nc" id="L302">            Resident resident3 = initializerResidents().get(2);</span>
+<span class="nc" id="L303">            Map&lt;String, Object&gt; nouveauSignalement3 = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L304">            nouveauSignalement3.put(&quot;Lieu&quot;, lieu3);</span>
+<span class="nc" id="L305">            nouveauSignalement3.put(&quot;Description&quot;, description3);</span>
+<span class="nc" id="L306">            nouveauSignalement3.put(&quot;Resident&quot;, resident3.getNom());</span>
+<span class="nc" id="L307">            nouveauSignalement3.put(&quot;Priorite&quot;, &quot;&quot;);</span>
+<span class="nc" id="L308">            signalements.add(nouveauSignalement3);</span>
+
+<span class="nc" id="L310">            Map&lt;String, Object&gt; nouveauMessage3 = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L311">            nouveauMessage3.put(&quot;Signalement&quot;,lieu3);</span>
+<span class="nc" id="L312">            nouveauMessage3.put(&quot;Descriptif&quot;, &quot;Ajout d'une nouvelle signalisation par :&quot; + resident3.getNom());</span>
+<span class="nc" id="L313">            nouveauMessage3.put(&quot;Date&quot;, LocalDate.now().toString());</span>
+<span class="nc" id="L314">            nouveauMessage3.put(&quot;Profil&quot;, Profils.PRESTATAIRE);</span>
+<span class="nc" id="L315">            notifications.add(nouveauMessage3);</span>
+
+<span class="nc" id="L317">            lieu4 = &quot;Verdun&quot;;</span>
+<span class="nc" id="L318">            description4 = &quot;Une zone de construction abandonnée bloque toujours une voie complète, bien qu’aucun travail ne soit en cours. Les cônes orange et barrières sont laissés là sans explication, causant des bouchons inutiles tous les soirs.&quot;;</span>
+<span class="nc" id="L319">            Resident resident4 = initializerResidents().get(3);</span>
+<span class="nc" id="L320">            Signalement signalement4 = new Signalement(resident4,lieu4,description4);</span>
+<span class="nc" id="L321">            signalement4.setPriorite(&quot;Priorité : Faible&quot;);</span>
+<span class="nc" id="L322">            Map&lt;String, Object&gt; nouveauSignalement4 = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L323">            nouveauSignalement4.put(&quot;Lieu&quot;, lieu4);</span>
+<span class="nc" id="L324">            nouveauSignalement4.put(&quot;Description&quot;, description4);</span>
+<span class="nc" id="L325">            nouveauSignalement4.put(&quot;Resident&quot;, resident4.getNom());</span>
+<span class="nc" id="L326">            nouveauSignalement4.put(&quot;Priorite&quot;, &quot;Priorité : Faible&quot;);</span>
+<span class="nc" id="L327">            signalements.add(nouveauSignalement4);</span>
+
+<span class="nc" id="L329">            Map&lt;String, Object&gt; nouveauMessage4 = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L330">            nouveauMessage4.put(&quot;Signalement&quot;,lieu4);</span>
+<span class="nc" id="L331">            nouveauMessage4.put(&quot;Descriptif&quot;, &quot;Ajout d'une nouvelle signalisation par :&quot; + resident4.getNom());</span>
+<span class="nc" id="L332">            nouveauMessage4.put(&quot;Date&quot;, LocalDate.now().toString());</span>
+<span class="nc" id="L333">            nouveauMessage4.put(&quot;Profil&quot;, Profils.PRESTATAIRE);</span>
+<span class="nc" id="L334">            notifications.add(nouveauMessage4);</span>
+
+<span class="nc" id="L336">            lieu5 = &quot;Montréal-Nord&quot;;</span>
+<span class="nc" id="L337">            description5 = &quot;Le panneau de signalisation de limite de vitesse est renversé et illisible. Cela entraîne une confusion parmi les conducteurs, surtout dans une zone fréquentée par des autobus scolaires. Il faudrait remettre le panneau en place rapidement.&quot;;</span>
+<span class="nc" id="L338">            Resident resident5 = initializerResidents().getLast();</span>
+<span class="nc" id="L339">            Map&lt;String, Object&gt; nouveauSignalement5 = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L340">            nouveauSignalement5.put(&quot;Lieu&quot;, lieu5);</span>
+<span class="nc" id="L341">            nouveauSignalement5.put(&quot;Description&quot;, description5);</span>
+<span class="nc" id="L342">            nouveauSignalement5.put(&quot;Resident&quot;, resident5.getNom());</span>
+<span class="nc" id="L343">            nouveauSignalement5.put(&quot;Priorite&quot;, &quot;&quot;);</span>
+<span class="nc" id="L344">            signalements.add(nouveauSignalement5);</span>
+
+<span class="nc" id="L346">            Map&lt;String, Object&gt; nouveauMessage5 = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L347">            nouveauMessage5.put(&quot;Signalement&quot;,lieu5);</span>
+<span class="nc" id="L348">            nouveauMessage5.put(&quot;Descriptif&quot;, &quot;Ajout d'une nouvelle signalisation par :&quot; + resident5.getNom());</span>
+<span class="nc" id="L349">            nouveauMessage5.put(&quot;Date&quot;, LocalDate.now().toString());</span>
+<span class="nc" id="L350">            nouveauMessage5.put(&quot;Profil&quot;, Profils.PRESTATAIRE);</span>
+<span class="nc" id="L351">            notifications.add(nouveauMessage5);</span>
+
+<span class="nc" id="L353">            ajoutSignalement(signalements);</span>
+<span class="nc" id="L354">            ajoutNotificationSignalement(notifications);</span>
+        }
+<span class="nc" id="L356">    }</span>
+
+    public static void initializerCandidatures() throws IOException {
+<span class="nc" id="L359">        List&lt;Map&lt;String, Object&gt;&gt; candidatures = chargerCandidatures();</span>
+<span class="nc" id="L360">        List&lt;Map&lt;String, Object&gt;&gt; projets  = chargerProjets();</span>
+<span class="nc" id="L361">        List&lt;Map&lt;String, Object&gt;&gt; notifications = chargerNotificationsProjets();</span>
+
+<span class="nc bnc" id="L363" title="All 2 branches missed.">        if(candidatures.size() &lt; 5){</span>
+<span class="nc" id="L364">            LocalDate debut1 = LocalDate.now(), debut2 = LocalDate.now().minusMonths(6), debut3 = LocalDate.now().plusMonths(2), debut4 = LocalDate.now().minusMonths(3), debut5 = LocalDate.now().plusMonths(3);</span>
+<span class="nc" id="L365">            LocalDate fin1 = debut1.plusMonths(7), fin2 = debut2.plusMonths(5), fin3 = debut3.plusYears(1), fin4 = debut4.plusMonths(10), fin5 = debut5.plusYears(6);</span>
+
+<span class="nc" id="L367">            TypeTravaux type1 = TypeTravaux.TRAVAUX_ROUTIERS;</span>
+<span class="nc" id="L368">            TypeTravaux type2 = TypeTravaux.TRAVAUX_LIES_AUX_TRANSPORTS_EN_COMMUN;</span>
+<span class="nc" id="L369">            TypeTravaux type3 = TypeTravaux.TRAVAUX_RESIDENTIEL;</span>
+<span class="nc" id="L370">            TypeTravaux type4 = TypeTravaux.CONSTRUCTION_OU_RENOVATION;</span>
+<span class="nc" id="L371">            TypeTravaux type5 = TypeTravaux.TRAVAUX_DE_GAZ_OU_ELECTRICITE;</span>
+
+<span class="nc" id="L373">            Map&lt;String, Object&gt; nouvelleCandidature1 = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L374">            nouvelleCandidature1.put(&quot;Titre&quot;, &quot;Réfection des trottoirs du boulevard Roi-René&quot;);</span>
+<span class="nc" id="L375">            nouvelleCandidature1.put(&quot;Probleme&quot;, &quot;Dégradation avancée du béton, danger pour les piétons, mauvaise évacuation des eaux.&quot;);</span>
+<span class="nc" id="L376">            nouvelleCandidature1.put(&quot;Description&quot;, &quot;Le projet consiste à retirer les dalles endommagées et à couler du nouveau béton avec une pente adaptée pour l’écoulement des eaux.&quot;);</span>
+<span class="nc" id="L377">            nouvelleCandidature1.put(&quot;Type&quot;, type1);</span>
+<span class="nc" id="L378">            nouvelleCandidature1.put(&quot;Lieu&quot;, &quot;Anjou&quot;);</span>
+<span class="nc" id="L379">            nouvelleCandidature1.put(&quot;Date de Debut&quot;, debut1.toString());</span>
+<span class="nc" id="L380">            nouvelleCandidature1.put(&quot;Date de Fin&quot;, fin1.toString());</span>
+<span class="nc" id="L381">            nouvelleCandidature1.put(&quot;Cout&quot;, &quot;230 000 $ CAD&quot;);</span>
+<span class="nc" id="L382">            nouvelleCandidature1.put(&quot;Statut&quot;, &quot;En attente&quot;);</span>
+<span class="nc" id="L383">            nouvelleCandidature1.put(&quot;Numero&quot;, initializerPrestataires().getFirst().getNumeroEntreprise());</span>
+<span class="nc" id="L384">            candidatures.add(nouvelleCandidature1);</span>
+
+<span class="nc" id="L386">            Map&lt;String, Object&gt; nouvelleCandidature2 = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L387">            nouvelleCandidature2.put(&quot;Titre&quot;, &quot;Construction d’une passerelle piétonne sur la rivière des Prairies.&quot;);</span>
+<span class="nc" id="L388">            nouvelleCandidature2.put(&quot;Probleme&quot;, &quot;Manque de liaison sécuritaire entre les rives pour piétons et cyclistes.&quot;);</span>
+<span class="nc" id="L389">            nouvelleCandidature2.put(&quot;Description&quot;, &quot;Fabrication et installation d’une passerelle sur structure métallique avec éclairage intégré et accès PMR.&quot;);</span>
+<span class="nc" id="L390">            nouvelleCandidature2.put(&quot;Type&quot;, type2.toString());</span>
+<span class="nc" id="L391">            nouvelleCandidature2.put(&quot;Lieu&quot;, &quot;Ahuntsic-Cartierville&quot;);</span>
+<span class="nc" id="L392">            nouvelleCandidature2.put(&quot;Date de Debut&quot;, debut2.toString());</span>
+<span class="nc" id="L393">            nouvelleCandidature2.put(&quot;Date de Fin&quot;, fin2.toString());</span>
+<span class="nc" id="L394">            nouvelleCandidature2.put(&quot;Cout&quot;, &quot;1 450 000 $ CAD&quot;);</span>
+<span class="nc" id="L395">            nouvelleCandidature2.put(&quot;Statut&quot;, &quot;Terminé&quot;);</span>
+<span class="nc" id="L396">            nouvelleCandidature2.put(&quot;Numero&quot;, initializerPrestataires().get(1).getNumeroEntreprise());</span>
+<span class="nc" id="L397">            candidatures.add(nouvelleCandidature2);</span>
+
+<span class="nc" id="L399">            Statut statut = Statut.TERMINE;</span>
+<span class="nc" id="L400">            Map&lt;String, Object&gt; nouveauProjet1 = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L401">            nouveauProjet1.put(&quot;Titre&quot;, &quot;Construction d’une passerelle piétonne sur la rivière des Prairies.&quot;);</span>
+<span class="nc" id="L402">            nouveauProjet1.put(&quot;Probleme&quot;, &quot;Manque de liaison sécuritaire entre les rives pour piétons et cyclistes.&quot;);</span>
+<span class="nc" id="L403">            nouveauProjet1.put(&quot;Description&quot;, &quot;Fabrication et installation d’une passerelle sur structure métallique avec éclairage intégré et accès PMR.&quot;);</span>
+<span class="nc" id="L404">            nouveauProjet1.put(&quot;Type&quot;, type2);</span>
+<span class="nc" id="L405">            nouveauProjet1.put(&quot;Quartier&quot;, &quot;Ahuntsic-Cartierville&quot;);</span>
+<span class="nc" id="L406">            nouveauProjet1.put(&quot;Date de Debut&quot;, debut2.toString());</span>
+<span class="nc" id="L407">            nouveauProjet1.put(&quot;Date de Fin&quot;, fin2.toString());</span>
+<span class="nc" id="L408">            nouveauProjet1.put(&quot;Cout&quot;, &quot;1 450 000 $ CAD&quot;);</span>
+<span class="nc" id="L409">            nouveauProjet1.put(&quot;Statut&quot;, statut);</span>
+<span class="nc" id="L410">            nouveauProjet1.put(&quot;Numero&quot;, initializerPrestataires().get(1).getNumeroEntreprise());</span>
+<span class="nc" id="L411">            projets.add(nouveauProjet1);</span>
+
+
+
+<span class="nc" id="L415">            Map&lt;String, Object&gt; nouvelleCandidature3 = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L416">            nouvelleCandidature3.put(&quot;Titre&quot;, &quot;Complexe résidentiel Les Jardins NDG.&quot;);</span>
+<span class="nc" id="L417">            nouvelleCandidature3.put(&quot;Probleme&quot;, &quot;Manque de logements abordables pour les familles dans le quartier.&quot;);</span>
+<span class="nc" id="L418">            nouvelleCandidature3.put(&quot;Description&quot;, &quot;Construction d’un ensemble résidentiel durable de 24 unités incluant stationnement et espaces verts.&quot;);</span>
+<span class="nc" id="L419">            nouvelleCandidature3.put(&quot;Type&quot;, type3);</span>
+<span class="nc" id="L420">            nouvelleCandidature3.put(&quot;Lieu&quot;, &quot;Côte-des-Neiges–Notre-Dame-de-Grâce&quot;);</span>
+<span class="nc" id="L421">            nouvelleCandidature3.put(&quot;Date de Debut&quot;, debut3.toString());</span>
+<span class="nc" id="L422">            nouvelleCandidature3.put(&quot;Date de Fin&quot;, fin3.toString());</span>
+<span class="nc" id="L423">            nouvelleCandidature3.put(&quot;Cout&quot;, &quot;3 200 000 $ CAD&quot;);</span>
+<span class="nc" id="L424">            nouvelleCandidature3.put(&quot;Statut&quot;, &quot;En attente&quot;);</span>
+<span class="nc" id="L425">            nouvelleCandidature3.put(&quot;Numero&quot;, initializerPrestataires().get(2).getNumeroEntreprise());</span>
+<span class="nc" id="L426">            candidatures.add(nouvelleCandidature3);</span>
+
+<span class="nc" id="L428">            Map&lt;String, Object&gt; nouvelleCandidature4 = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L429">            nouvelleCandidature4.put(&quot;Titre&quot;, &quot;Restauration de la façade de l’église Saint-Jean-Baptiste&quot;);</span>
+<span class="nc" id="L430">            nouvelleCandidature4.put(&quot;Probleme&quot;, &quot;Dégradation de la pierre, infiltrations, détérioration de la structure&quot;);</span>
+<span class="nc" id="L431">            nouvelleCandidature4.put(&quot;Description&quot;, &quot;Travaux de maçonnerie et rejointoiement pour préserver l’intégrité architecturale et assurer la sécurité publique.&quot;);</span>
+<span class="nc" id="L432">            nouvelleCandidature4.put(&quot;Type&quot;, type4);</span>
+<span class="nc" id="L433">            nouvelleCandidature4.put(&quot;Lieu&quot;, &quot;Le Plateau-Mont-Royal&quot;);</span>
+<span class="nc" id="L434">            nouvelleCandidature4.put(&quot;Date de Debut&quot;, debut4.toString());</span>
+<span class="nc" id="L435">            nouvelleCandidature4.put(&quot;Date de Fin&quot;, fin4.toString());</span>
+<span class="nc" id="L436">            nouvelleCandidature4.put(&quot;Cout&quot;, &quot;480 000 $ CAD&quot;);</span>
+<span class="nc" id="L437">            nouvelleCandidature4.put(&quot;Statut&quot;, &quot;Accepter&quot;);</span>
+<span class="nc" id="L438">            nouvelleCandidature4.put(&quot;Numero&quot;, initializerPrestataires().get(3).getNumeroEntreprise());</span>
+<span class="nc" id="L439">            candidatures.add(nouvelleCandidature4);</span>
+
+<span class="nc" id="L441">            Statut statut1 = Statut.EN_COURS;</span>
+<span class="nc" id="L442">            Map&lt;String, Object&gt; nouveauProjet2 = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L443">            nouveauProjet2.put(&quot;Titre&quot;, &quot;Restauration de la façade de l’église Saint-Jean-Baptiste&quot;);</span>
+<span class="nc" id="L444">            nouveauProjet2.put(&quot;Probleme&quot;, &quot;Dégradation de la pierre, infiltrations, détérioration de la structure&quot;);</span>
+<span class="nc" id="L445">            nouveauProjet2.put(&quot;Description&quot;, &quot;Travaux de maçonnerie et rejointoiement pour préserver l’intégrité architecturale et assurer la sécurité publique.&quot;);</span>
+<span class="nc" id="L446">            nouveauProjet2.put(&quot;Type&quot;, type4);</span>
+<span class="nc" id="L447">            nouveauProjet2.put(&quot;Quartier&quot;, &quot;Le Plateau-Mont-Royal&quot;);</span>
+<span class="nc" id="L448">            nouveauProjet2.put(&quot;Date de Debut&quot;, debut4.toString());</span>
+<span class="nc" id="L449">            nouveauProjet2.put(&quot;Date de Fin&quot;, fin4.toString());</span>
+<span class="nc" id="L450">            nouveauProjet2.put(&quot;Cout&quot;, &quot;480 000 $ CAD&quot;);</span>
+<span class="nc" id="L451">            nouveauProjet2.put(&quot;Statut&quot;, statut1);</span>
+<span class="nc" id="L452">            nouveauProjet2.put(&quot;Numero&quot;, initializerPrestataires().get(3).getNumeroEntreprise());</span>
+<span class="nc" id="L453">            projets.add(nouveauProjet2);</span>
+
+<span class="nc" id="L455">            Map&lt;String, Object&gt; nouvelleCandidature5 = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L456">            nouvelleCandidature5.put(&quot;Titre&quot;, &quot;Éco-rénovation de logements sociaux à Verdun&quot;);</span>
+<span class="nc" id="L457">            nouvelleCandidature5.put(&quot;Probleme&quot;, &quot;Isolation déficiente, consommation énergétique excessive&quot;);</span>
+<span class="nc" id="L458">            nouvelleCandidature5.put(&quot;Description&quot;, &quot;Isolation des murs, nouvelles fenêtres, panneaux solaires, et amélioration du confort thermique des résidents.&quot;);</span>
+<span class="nc" id="L459">            nouvelleCandidature5.put(&quot;Type&quot;, type5);</span>
+<span class="nc" id="L460">            nouvelleCandidature5.put(&quot;Lieu&quot;, &quot;Verdun&quot;);</span>
+<span class="nc" id="L461">            nouvelleCandidature5.put(&quot;Date de Debut&quot;, debut5.toString());</span>
+<span class="nc" id="L462">            nouvelleCandidature5.put(&quot;Date de Fin&quot;, fin5.toString());</span>
+<span class="nc" id="L463">            nouvelleCandidature5.put(&quot;Cout&quot;, &quot;680 000 $ CAD&quot;);</span>
+<span class="nc" id="L464">            nouvelleCandidature5.put(&quot;Statut&quot;, &quot;En attente&quot;);</span>
+<span class="nc" id="L465">            nouvelleCandidature5.put(&quot;Numero&quot;, initializerPrestataires().getLast().getNumeroEntreprise());</span>
+<span class="nc" id="L466">            candidatures.add(nouvelleCandidature5);</span>
+
+<span class="nc" id="L468">            ajoutCandidature(candidatures);</span>
+<span class="nc" id="L469">            ajoutProjets(projets);</span>
+        }
+<span class="nc" id="L471">    }</span>
+
+    public static void stopServer() {
+<span class="nc bnc" id="L474" title="All 2 branches missed.">        if (app != null) {</span>
+<span class="nc" id="L475">            app.stop();</span>
+<span class="nc" id="L476">            System.out.println(&quot;Serveur arrêté proprement.&quot;);</span>
+        }
+<span class="nc" id="L478">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>

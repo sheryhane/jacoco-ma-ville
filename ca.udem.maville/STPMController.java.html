@@ -1,0 +1,493 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>STPMController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">maVille</a> &gt; <a href="index.source.html" class="el_package">ca.udem.maville</a> &gt; <span class="el_source">STPMController.java</span></div><h1>STPMController.java</h1><pre class="source lang-java linenums">package ca.udem.maville;
+
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Scanner;
+
+<span class="nc" id="L13">public class STPMController{</span>
+
+    /**
+     * Cette methode permet d'affecter une priorité de manière aléatoire.
+     * @throws IOException Si le fichier JSON est introuvable.
+     **/
+
+    public static void affecterPriorite(Scanner scanner) throws IOException {
+<span class="nc" id="L21">        List&lt;Signalement&gt; signalements = obtenirSignalements();</span>
+<span class="nc" id="L22">        int count = 1;</span>
+<span class="nc" id="L23">        System.out.println(&quot;\n---------------------------------------------------&lt;Liste des signalements&gt;---------------------------------------------------\n&quot;);</span>
+<span class="nc bnc" id="L24" title="All 2 branches missed.">        for(Signalement signalement : signalements){</span>
+<span class="nc" id="L25">            System.out.println(count + &quot;.&quot;);</span>
+<span class="nc" id="L26">            System.out.println(signalement);</span>
+<span class="nc" id="L27">            count ++;</span>
+<span class="nc" id="L28">        }</span>
+<span class="nc" id="L29">        System.out.println(&quot;\n---------------------------------------------------&lt;Affecter une priorité&gt;---------------------------------------------------\n&quot;);</span>
+<span class="nc" id="L30">        System.out.println(&quot;Veuillez choisir le numero du signalement auquel vous voulez affecter une priorité.&quot;);</span>
+<span class="nc" id="L31">        System.out.println(&quot;Votre choix : &quot;);</span>
+<span class="nc" id="L32">        String choix = scanner.nextLine();</span>
+<span class="nc bnc" id="L33" title="All 2 branches missed.">        for(Signalement signalement : signalements){</span>
+<span class="nc bnc" id="L34" title="All 2 branches missed.">            if (signalement.equals(signalements.get(Integer.parseInt(choix)-1))){</span>
+<span class="nc" id="L35">                System.out.println(&quot;Le signalement choisi est :&quot;);</span>
+<span class="nc" id="L36">                System.out.println(signalement);</span>
+<span class="nc" id="L37">                System.out.println(&quot;Veuillez confirmer qu’il s’agit bien du signalement que vous avez choisi (OUI/NON) : &quot;);</span>
+<span class="nc" id="L38">                String choice = scanner.nextLine();</span>
+<span class="nc bnc" id="L39" title="All 3 branches missed.">                switch (choice){</span>
+                    case &quot;OUI&quot; :
+                    case &quot;oui&quot;:
+<span class="nc" id="L42">                        signalement.affectPriority();</span>
+<span class="nc" id="L43">                        System.out.println(&quot;Une priorité a été affecter de manière aléatoire. La priorité affectée au signalement est : &quot;</span>
+<span class="nc" id="L44">                                + signalement.getPriorite());</span>
+<span class="nc" id="L45">                        envoiSignalement(signalement);</span>
+<span class="nc" id="L46">                        String msg = &quot;Une priorité a été affectée a ce signalement par le STPM.&quot;;</span>
+<span class="nc" id="L47">                        Profils profil = Profils.PRESTATAIRE;</span>
+<span class="nc" id="L48">                        NotificationSignalement notificationSignalement = new NotificationSignalement(signalement,msg);</span>
+<span class="nc" id="L49">                        notificationSignalement.setProfil(profil);</span>
+<span class="nc" id="L50">                        envoiNotificationSignalement(notificationSignalement);</span>
+<span class="nc" id="L51">                        break;</span>
+                    case &quot;NON&quot;:
+                    case &quot;non&quot;:
+<span class="nc" id="L54">                        affecterPriorite(scanner);</span>
+<span class="nc" id="L55">                        break;</span>
+                    default:
+<span class="nc" id="L57">                        System.out.println(&quot;Réponse invalide. Opération annulée.&quot;);</span>
+                        break;
+                }
+            }
+<span class="nc" id="L61">        }</span>
+<span class="nc" id="L62">    }</span>
+
+    /**
+     * Cette methode permet d'accepter ou de refuser une candidature.
+     * @throws IOException Si le fichier JSON est introuvable.
+     **/
+
+    public static void gestionProjets(Scanner scanner) throws IOException {
+<span class="nc" id="L70">        List&lt;Candidature&gt; candidatures = obtenirCandidatures();</span>
+<span class="nc" id="L71">        int count = 1;</span>
+<span class="nc bnc" id="L72" title="All 2 branches missed.">        for(Candidature candidature : candidatures){</span>
+<span class="nc" id="L73">            System.out.println(count + &quot;.&quot;);</span>
+<span class="nc" id="L74">            System.out.println(candidature);</span>
+<span class="nc" id="L75">            count ++;</span>
+<span class="nc" id="L76">        }</span>
+
+<span class="nc" id="L78">        System.out.println(&quot;Veuillez choisir le numero de la candidature que vous voulez accepter ou refuser.&quot;);</span>
+<span class="nc" id="L79">        System.out.println(&quot;Votre choix : &quot;);</span>
+<span class="nc" id="L80">        String choix = scanner.nextLine();</span>
+<span class="nc bnc" id="L81" title="All 2 branches missed.">        for(Candidature candidature : candidatures){</span>
+<span class="nc bnc" id="L82" title="All 2 branches missed.">            if(candidatures.get(Integer.parseInt(choix)-1).equals(candidature)){</span>
+<span class="nc" id="L83">                System.out.println(&quot;La candidature choisie est :&quot;);</span>
+<span class="nc" id="L84">                System.out.println(candidature);</span>
+<span class="nc" id="L85">                System.out.println(&quot;Veuillez confirmer qu’il s’agit bien du signalement que vous avez choisi (OUI/NON) : &quot;);</span>
+<span class="nc" id="L86">                String entry = scanner.nextLine();</span>
+<span class="nc bnc" id="L87" title="All 3 branches missed.">                switch (entry){</span>
+                    case &quot;OUI&quot; :
+                    case &quot;oui&quot;:
+                        while(true){
+<span class="nc" id="L91">                            System.out.println(&quot;\n Merci de choisir l’action que vous désirez effectuer parmi les options suivantes :&quot;);</span>
+<span class="nc" id="L92">                            System.out.println(&quot;1. Accepter la candidature.&quot;);</span>
+<span class="nc" id="L93">                            System.out.println(&quot;2. Refuser la candidature.&quot;);</span>
+<span class="nc" id="L94">                            System.out.println(&quot;3. Retour au menu principal.&quot;);</span>
+<span class="nc" id="L95">                            System.out.println(&quot;Votre choix : &quot;);</span>
+<span class="nc" id="L96">                            String choice = scanner.nextLine();</span>
+<span class="nc bnc" id="L97" title="All 4 branches missed.">                            switch(choice){</span>
+                                case &quot;1&quot;:
+<span class="nc" id="L99">                                    candidature.setStatut(&quot;Accepter&quot;);</span>
+<span class="nc" id="L100">                                    Projet projet = new Projet(candidature);</span>
+<span class="nc" id="L101">                                    String msg = &quot;Felicitation votre candidature : &quot; + candidature.getTitre()</span>
+                                            + &quot;a été valider. Vous pouvez commencer les travaux.&quot;;
+<span class="nc" id="L103">                                    NotificationProjet notification = new NotificationProjet(projet,msg);</span>
+<span class="nc" id="L104">                                    Profils profil = Profils.PRESTATAIRE;</span>
+<span class="nc" id="L105">                                    notification.setProfil(profil);</span>
+<span class="nc" id="L106">                                    envoiProjet(projet);</span>
+<span class="nc" id="L107">                                    envoiNotificationProjet(notification,candidature);</span>
+<span class="nc" id="L108">                                    break;</span>
+                                case &quot;2&quot;:
+<span class="nc" id="L110">                                    candidature.setStatut(&quot;Rejeter&quot;);</span>
+<span class="nc" id="L111">                                    String msg2 = &quot;Nous sommes au regret de vous annoncer que votre candidature : &quot; + candidature.getTitre() +</span>
+                                            &quot;a été rejeter.&quot;;
+<span class="nc" id="L113">                                    Profils profil2 = Profils.PRESTATAIRE;</span>
+<span class="nc" id="L114">                                    NotificationProjet notificationProjet = new NotificationProjet(new Projet(candidature),msg2);</span>
+<span class="nc" id="L115">                                    notificationProjet.setProfil(profil2);</span>
+<span class="nc" id="L116">                                    envoiNotificationProjet(notificationProjet,candidature);</span>
+<span class="nc" id="L117">                                    break;</span>
+                                case&quot;3&quot;:
+<span class="nc" id="L119">                                    return;</span>
+                                default:
+<span class="nc" id="L121">                                    System.out.println(&quot;Choix invalide.&quot;);</span>
+                            }
+<span class="nc" id="L123">                        }</span>
+                    case &quot;NON&quot;:
+                    case &quot;non&quot;:
+<span class="nc" id="L126">                        gestionProjets(scanner);</span>
+<span class="nc" id="L127">                        break;</span>
+                    default:
+<span class="nc" id="L129">                        System.out.println(&quot;Réponse invalide. Opération annulée.&quot;);</span>
+                        break;
+                }
+            }
+<span class="nc" id="L133">        }</span>
+<span class="nc" id="L134">    }</span>
+
+    /**
+     * Cette methode permet d'afficher les notifications reçues par le STPM.
+     * @throws IOException Si le fichier JSON est introuvable.
+     **/
+
+    public static void voirNotification() throws IOException {
+<span class="nc" id="L142">        List&lt;NotificationSignalement&gt; notifs1 = convertJsonToNotifications1();</span>
+<span class="nc" id="L143">        List&lt;NotificationSignalement&gt; list1 = new ArrayList&lt;&gt;();</span>
+
+<span class="nc" id="L145">        List&lt;NotificationProjet&gt; notifs2 = convertJsonToNotifications2();</span>
+<span class="nc" id="L146">        List&lt;NotificationProjet&gt; list2 = new ArrayList&lt;&gt;();</span>
+
+        // Affichage des notifications relatives aux signalements.
+<span class="nc bnc" id="L149" title="All 2 branches missed.">        for(NotificationSignalement txt : notifs1){</span>
+<span class="nc bnc" id="L150" title="All 2 branches missed.">            if(txt.getProfil().equals(Profils.STPM)){</span>
+<span class="nc" id="L151">                list1.add(txt);</span>
+            }
+<span class="nc" id="L153">        }</span>
+<span class="nc bnc" id="L154" title="All 2 branches missed.">        if(!list1.isEmpty()){</span>
+<span class="nc" id="L155">            System.out.println(&quot;Notifications relatives aux signalements :&quot;);</span>
+<span class="nc" id="L156">            System.out.println(&quot;\n---------------------------------------------------&lt;Notifications relatives aux signalements&gt;---------------------------------------------------\n&quot;);</span>
+<span class="nc bnc" id="L157" title="All 2 branches missed.">            for(NotificationSignalement element : list1){</span>
+<span class="nc" id="L158">                System.out.println(element);</span>
+<span class="nc" id="L159">            }</span>
+        }else{
+<span class="nc" id="L161">            System.out.println(&quot;\n---------------------------------------------------&lt;Message&gt;---------------------------------------------------\n&quot;);</span>
+<span class="nc" id="L162">            System.out.println(&quot;Aucune notification relatives aux signalements.&quot;);</span>
+        }
+
+        // Affichage des notifications relatives aux candidatures.
+<span class="nc bnc" id="L166" title="All 2 branches missed.">        for(NotificationProjet txt : notifs2){</span>
+<span class="nc bnc" id="L167" title="All 2 branches missed.">            if (txt.getProfil().equals(Profils.STPM)){</span>
+<span class="nc" id="L168">                list2.add(txt);</span>
+            }
+<span class="nc" id="L170">        }</span>
+<span class="nc bnc" id="L171" title="All 2 branches missed.">        if(!list2.isEmpty()){</span>
+<span class="nc" id="L172">            System.out.println(&quot;Notifications relatives aux candidatures : \n&quot;);</span>
+<span class="nc" id="L173">            System.out.println(&quot;\n---------------------------------------------------&lt;Notifications relatives aux candidatures&gt;---------------------------------------------------\n&quot;);</span>
+<span class="nc bnc" id="L174" title="All 2 branches missed.">            for(NotificationProjet element : list2){</span>
+<span class="nc" id="L175">                System.out.println(element);</span>
+<span class="nc" id="L176">            }</span>
+        }else{
+<span class="nc" id="L178">            System.out.println(&quot;\n---------------------------------------------------&lt;Message&gt;---------------------------------------------------\n&quot;);</span>
+<span class="nc" id="L179">            System.out.println(&quot;Aucune notification relatives aux candidatures.&quot;);</span>
+        }
+<span class="nc" id="L181">    }</span>
+
+    /**
+     * Cette methode affiche le nombre de notifications.
+     * @return Le nombre de notification.
+     * @throws IOException si le fichier JSON est introuvable.
+     **/
+
+    public static int notificationsNumber() throws IOException {
+<span class="nc" id="L190">        List&lt;NotificationSignalement&gt; notifications1 = convertJsonToNotifications1();</span>
+<span class="nc" id="L191">        List&lt;NotificationProjet&gt; notifications2 = convertJsonToNotifications2();</span>
+        int count;
+
+<span class="nc bnc" id="L194" title="All 4 branches missed.">        if(notifications1.isEmpty() &amp;&amp; notifications2.isEmpty()){</span>
+<span class="nc" id="L195">            count = 0;</span>
+        }else{
+<span class="nc" id="L197">            List&lt;NotificationSignalement&gt; filtre1 = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L198">            List&lt;NotificationProjet&gt; filtre2 = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L199" title="All 2 branches missed.">            for(NotificationSignalement notification : notifications1){</span>
+<span class="nc bnc" id="L200" title="All 2 branches missed.">                if (notification.getProfil().equals(Profils.STPM)){</span>
+<span class="nc" id="L201">                    filtre1.add(notification);</span>
+                }
+<span class="nc" id="L203">            }</span>
+<span class="nc bnc" id="L204" title="All 2 branches missed.">            for (NotificationProjet notification : notifications2){</span>
+<span class="nc bnc" id="L205" title="All 2 branches missed.">                if(notification.getProfil().equals(Profils.STPM)){</span>
+<span class="nc" id="L206">                    filtre2.add(notification);</span>
+                }
+<span class="nc" id="L208">            }</span>
+
+<span class="nc bnc" id="L210" title="All 4 branches missed.">            if(filtre1.isEmpty() &amp;&amp; filtre2.isEmpty()){</span>
+<span class="nc" id="L211">                count = 0;</span>
+            }else{
+<span class="nc" id="L213">                count = filtre1.size() + filtre2.size();</span>
+            }
+        }
+<span class="nc" id="L216">        return count;</span>
+    }
+
+    /**
+     * Cette methode permet d'obtenir les signalements a partir d'un fichier JSON.
+     * @return Une liste de signalements.
+     * @throws IOException Si le fichier JSON est introuvable.
+     **/
+
+    private static List&lt;Signalement&gt; obtenirSignalements() throws IOException {
+<span class="nc" id="L226">        List&lt;Map&lt;String,Object&gt;&gt; signalements = Server.chargerSignalements();</span>
+<span class="nc" id="L227">        List&lt;Signalement&gt; signalementsResidents = new ArrayList&lt;&gt;();</span>
+        String lieu,description,priorite;
+<span class="nc bnc" id="L229" title="All 2 branches missed.">        for (Map&lt;String, Object&gt; signalement : signalements){</span>
+<span class="nc" id="L230">            lieu = signalement.get(&quot;Lieu&quot;).toString();</span>
+<span class="nc" id="L231">            description = signalement.get(&quot;Description&quot;).toString();</span>
+<span class="nc" id="L232">            priorite = signalement.get(&quot;Priorite&quot;).toString();</span>
+<span class="nc bnc" id="L233" title="All 2 branches missed.">            for (Resident resident : Server.initializerResidents()){</span>
+<span class="nc bnc" id="L234" title="All 4 branches missed.">                if(resident.getNom().equalsIgnoreCase(signalement.get(&quot;Resident&quot;).toString()) &amp;&amp; (priorite.isEmpty())){</span>
+<span class="nc" id="L235">                    Signalement signalement1 = new Signalement(resident,lieu,description);</span>
+<span class="nc" id="L236">                    signalement1.setPriorite(priorite);</span>
+<span class="nc" id="L237">                    signalementsResidents.add(signalement1);</span>
+                }
+<span class="nc" id="L239">            }</span>
+<span class="nc" id="L240">        }</span>
+<span class="nc" id="L241">        return signalementsResidents;</span>
+    }
+
+    /**
+     * Cette methode permet d'obtenir les candidatures a partir d'un fichier JSON.
+     * @return Une liste de candidatures.
+     * @throws IOException Si le fichier JSON est introuvable.
+     **/
+
+    private static List&lt;Candidature&gt; obtenirCandidatures() throws IOException {
+<span class="nc" id="L251">        List&lt;Map&lt;String,Object&gt;&gt; candidatures = Server.chargerCandidatures();</span>
+        String titre,probleme,description,lieu,cout,numero,statut;
+        TypeTravaux typeTravaux;
+        LocalDate debut,fin;
+<span class="nc" id="L255">        List&lt;Candidature&gt; listCandidatures = new ArrayList&lt;&gt;();</span>
+
+<span class="nc bnc" id="L257" title="All 2 branches missed.">        for(Map&lt;String, Object&gt; element : candidatures){</span>
+<span class="nc" id="L258">            titre = element.get(&quot;Titre&quot;).toString();</span>
+<span class="nc" id="L259">            probleme = element.get(&quot;Probleme&quot;).toString();</span>
+<span class="nc" id="L260">            description = element.get(&quot;Description&quot;).toString();</span>
+<span class="nc" id="L261">            lieu = element.get(&quot;Lieu&quot;).toString();</span>
+<span class="nc" id="L262">            cout = element.get(&quot;Cout&quot;).toString();</span>
+<span class="nc" id="L263">            statut = element.get(&quot;Statut&quot;).toString();</span>
+<span class="nc" id="L264">            numero = element.get(&quot;Numero&quot;).toString();</span>
+<span class="nc" id="L265">            typeTravaux = TypeTravaux.valueOf(element.get(&quot;Type&quot;).toString());</span>
+<span class="nc" id="L266">            debut = LocalDate.parse(element.get(&quot;Date de Debut&quot;).toString());</span>
+<span class="nc" id="L267">            fin = LocalDate.parse(element.get(&quot;Date de Fin&quot;).toString());</span>
+<span class="nc" id="L268">            Candidature candidature = new Candidature(titre,probleme,description,typeTravaux,lieu,debut,fin,cout);</span>
+<span class="nc" id="L269">            candidature.setStatut(statut);</span>
+<span class="nc" id="L270">            candidature.setNumero(numero);</span>
+<span class="nc" id="L271">            listCandidatures.add(candidature);</span>
+<span class="nc" id="L272">        }</span>
+<span class="nc" id="L273">        return listCandidatures;</span>
+    }
+
+    /**
+     * Cette methode permet d'envoyer un projet vers la base de données.
+     **/
+
+    private static void envoiProjet(Projet projet){
+        String titre,probleme,description,quartier,cout,numero;
+        LocalDate debut, fin;
+        Statut statut;
+        TypeTravaux type;
+
+<span class="nc" id="L286">        titre = projet.getTitre();</span>
+<span class="nc" id="L287">        probleme = projet.getProbleme();</span>
+<span class="nc" id="L288">        description = projet.getDescription();</span>
+<span class="nc" id="L289">        quartier = projet.getQuartier();</span>
+<span class="nc" id="L290">        cout = projet.getCout();</span>
+<span class="nc" id="L291">        numero = projet.getNumero();</span>
+<span class="nc" id="L292">        debut = projet.getDebut();</span>
+<span class="nc" id="L293">        fin = projet.getFin();</span>
+<span class="nc" id="L294">        statut = projet.getStatut();</span>
+<span class="nc" id="L295">        type = projet.getTypeTravaux();</span>
+
+<span class="nc" id="L297">        String jsonProjet = String.format(</span>
+                &quot;{\&quot;Titre\&quot;:\&quot;%s\&quot;, \&quot;Probleme\&quot;:\&quot;%s\&quot;, \&quot;Description\&quot;:\&quot;%s\&quot;,\&quot;Type\&quot;:\&quot;%s\&quot;, \&quot;Quartier\&quot;:\&quot;%s\&quot;, \&quot;Date de Debut\&quot;:\&quot;%s\&quot;, \&quot;Date de Fin\&quot;:\&quot;%s\&quot;, \&quot;Cout\&quot;:\&quot;%s\&quot;, \&quot;Statut\&quot;:\&quot;%s\&quot;, \&quot;Numero\&quot;:\&quot;%s\&quot;}&quot;,
+                titre,probleme,description,type,quartier,debut,fin,cout,statut,numero
+        );
+        try {
+<span class="nc" id="L302">            URL url = new URL(&quot;http://localhost:&quot; + 6666 + &quot;/update-projet&quot;);</span>
+<span class="nc" id="L303">            HttpURLConnection connection = (HttpURLConnection) url.openConnection();</span>
+<span class="nc" id="L304">            connection.setRequestMethod(&quot;POST&quot;);</span>
+<span class="nc" id="L305">            connection.setRequestProperty(&quot;Content-Type&quot;, &quot;application/json&quot;);</span>
+<span class="nc" id="L306">            connection.setDoOutput(true);</span>
+
+<span class="nc" id="L308">            try (OutputStream os = connection.getOutputStream()) {</span>
+<span class="nc" id="L309">                os.write(jsonProjet.getBytes());</span>
+<span class="nc" id="L310">                os.flush();</span>
+            }
+
+<span class="nc" id="L313">            int responseCode = connection.getResponseCode();</span>
+<span class="nc bnc" id="L314" title="All 2 branches missed.">            if (responseCode == 201) {</span>
+<span class="nc" id="L315">                System.out.println(&quot;Modification effectué avec succès !&quot;);</span>
+            } else {
+<span class="nc" id="L317">                System.out.println(&quot;Erreur lors de l'ajout des modifications. Code : &quot; + responseCode);</span>
+            }
+
+<span class="nc" id="L320">        } catch (Exception e) {</span>
+<span class="nc" id="L321">            e.printStackTrace();</span>
+<span class="nc" id="L322">        }</span>
+<span class="nc" id="L323">    }</span>
+
+    /**
+     * Cette methode permet d'envoyer un projet vers la base de données.
+     **/
+
+    private static void envoiSignalement(Signalement signalement){
+        String lieu,desciption;
+
+<span class="nc" id="L332">        lieu = signalement.getLieu();</span>
+<span class="nc" id="L333">        desciption = signalement.getDescription();</span>
+
+<span class="nc" id="L335">        String jsonSignalement = String.format(</span>
+                &quot;{\&quot;Lieu\&quot;:\&quot;%s\&quot;,\&quot;Description\&quot;:\&quot;%s\&quot;,\&quot;Resident\&quot;:\&quot;%s\&quot;, \&quot;Priorite\&quot;:\&quot;%s\&quot;}&quot;,
+<span class="nc" id="L337">                lieu,desciption,signalement.getResident().getNom(),signalement.getPriorite()</span>
+        );
+
+        try {
+<span class="nc" id="L341">            URL url = new URL(&quot;http://localhost:&quot; + 6666 + &quot;/ajout-signalement&quot;);</span>
+<span class="nc" id="L342">            HttpURLConnection connection = (HttpURLConnection) url.openConnection();</span>
+<span class="nc" id="L343">            connection.setRequestMethod(&quot;POST&quot;);</span>
+<span class="nc" id="L344">            connection.setRequestProperty(&quot;Content-Type&quot;, &quot;application/json&quot;);</span>
+<span class="nc" id="L345">            connection.setDoOutput(true);</span>
+
+<span class="nc" id="L347">            try (OutputStream os = connection.getOutputStream()) {</span>
+<span class="nc" id="L348">                os.write(jsonSignalement.getBytes());</span>
+<span class="nc" id="L349">                os.flush();</span>
+            }
+
+<span class="nc" id="L352">            int responseCode = connection.getResponseCode();</span>
+<span class="nc bnc" id="L353" title="All 2 branches missed.">            if (responseCode == 201) {</span>
+<span class="nc" id="L354">                System.out.println(&quot;Signalement ajouté avec succès !&quot;);</span>
+            } else {
+<span class="nc" id="L356">                System.out.println(&quot;Erreur lors de l'ajout du signalement. Code : &quot; + responseCode);</span>
+            }
+
+<span class="nc" id="L359">        } catch (Exception e) {</span>
+<span class="nc" id="L360">            e.printStackTrace();</span>
+<span class="nc" id="L361">        }</span>
+<span class="nc" id="L362">    }</span>
+
+    /**
+     * Cette methode permet d'envoyer une notification de signalement vers la base de données.
+     * @param notification Il s'agit de la notification à envoyer.
+     **/
+
+    protected static void envoiNotificationSignalement(NotificationSignalement notification){
+<span class="nc" id="L370">        String jsonNotification = String.format(</span>
+                &quot;{\&quot;Signalement\&quot;:\&quot;%s\&quot;, \&quot;Descriptif\&quot;:\&quot;%s\&quot;, \&quot;Date\&quot;:\&quot;%s\&quot;, \&quot;Profil\&quot;:\&quot;%s\&quot;}&quot;,
+<span class="nc" id="L372">                notification.getSignalement().getLieu(),notification.getDescriptif(),notification.getDate(),notification.getProfil()</span>
+        );
+        try {
+<span class="nc" id="L375">            URL url = new URL(&quot;http://localhost:&quot; + 6666 + &quot;/envoi-notif-signalement&quot;);</span>
+<span class="nc" id="L376">            HttpURLConnection connection = (HttpURLConnection) url.openConnection();</span>
+<span class="nc" id="L377">            connection.setRequestMethod(&quot;POST&quot;);</span>
+<span class="nc" id="L378">            connection.setRequestProperty(&quot;Content-Type&quot;, &quot;application/json&quot;);</span>
+<span class="nc" id="L379">            connection.setDoOutput(true);</span>
+
+<span class="nc" id="L381">            try (OutputStream os = connection.getOutputStream()) {</span>
+<span class="nc" id="L382">                os.write(jsonNotification.getBytes());</span>
+<span class="nc" id="L383">                os.flush();</span>
+            }
+
+<span class="nc" id="L386">            int responseCode = connection.getResponseCode();</span>
+<span class="nc bnc" id="L387" title="All 2 branches missed.">            if (responseCode == 201) {</span>
+<span class="nc" id="L388">                System.out.println(&quot;Notification ajoutée avec succès !&quot;);</span>
+            } else {
+<span class="nc" id="L390">                System.out.println(&quot;Erreur lors de l'ajout de la notification. Code : &quot; + responseCode);</span>
+            }
+
+<span class="nc" id="L393">        } catch (Exception e) {</span>
+<span class="nc" id="L394">            e.printStackTrace();</span>
+<span class="nc" id="L395">        }</span>
+<span class="nc" id="L396">    }</span>
+
+    /**
+     * Cette methode permet d'envoyer une notification de projet vers la base de données.
+     * @param candidature Il s'agit de la candidature associée à la notification.
+     * @param notification Il s'agit de la notification à envoyer.
+     **/
+
+    protected static void envoiNotificationProjet(NotificationProjet notification, Candidature candidature){
+<span class="nc" id="L405">        String jsonNotification = String.format(</span>
+                &quot;{\&quot;Projet\&quot;:\&quot;%s\&quot;, \&quot;Descriptif\&quot;:\&quot;%s\&quot;, \&quot;Date\&quot;:\&quot;%s\&quot;, \&quot;Profil\&quot;:\&quot;%s\&quot;, \&quot;Numero\&quot;:\&quot;%s\&quot;}&quot;,
+<span class="nc" id="L407">                notification.getProjet().getTitre(),notification.getDescriptif(),notification.getDate(),notification.getProfil(),</span>
+<span class="nc" id="L408">                candidature.getNumero()</span>
+        );
+        try {
+<span class="nc" id="L411">            URL url = new URL(&quot;http://localhost:&quot; + 6666 + &quot;/envoi-notif-projets&quot;);</span>
+<span class="nc" id="L412">            HttpURLConnection connection = (HttpURLConnection) url.openConnection();</span>
+<span class="nc" id="L413">            connection.setRequestMethod(&quot;POST&quot;);</span>
+<span class="nc" id="L414">            connection.setRequestProperty(&quot;Content-Type&quot;, &quot;application/json&quot;);</span>
+<span class="nc" id="L415">            connection.setDoOutput(true);</span>
+
+<span class="nc" id="L417">            try (OutputStream os = connection.getOutputStream()) {</span>
+<span class="nc" id="L418">                os.write(jsonNotification.getBytes());</span>
+<span class="nc" id="L419">                os.flush();</span>
+            }
+
+<span class="nc" id="L422">            int responseCode = connection.getResponseCode();</span>
+<span class="nc bnc" id="L423" title="All 2 branches missed.">            if (responseCode == 201) {</span>
+<span class="nc" id="L424">                System.out.println(&quot;Notification ajoutée avec succès !&quot;);</span>
+            } else {
+<span class="nc" id="L426">                System.out.println(&quot;Erreur lors de l'ajout de la notification. Code : &quot; + responseCode);</span>
+            }
+
+<span class="nc" id="L429">        } catch (Exception e) {</span>
+<span class="nc" id="L430">            e.printStackTrace();</span>
+<span class="nc" id="L431">        }</span>
+<span class="nc" id="L432">    }</span>
+
+    /**
+     * Cette methode permet de convertir des elements du fichier JSON dans la classe Notification.
+     * @return Une liste de notifications.
+     * @throws IOException si le fichier JSON est introuvable.
+     **/
+
+    private static List&lt;NotificationSignalement&gt; convertJsonToNotifications1() throws IOException {
+<span class="nc" id="L441">        List&lt;Map&lt;String,Object&gt;&gt; notifications = Server.chargerNotificationsSignalements();</span>
+
+<span class="nc" id="L443">        Signalement signalement = null;</span>
+        String descriptif,date,profil;
+<span class="nc" id="L445">        List&lt;NotificationSignalement&gt; notifs = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L446" title="All 2 branches missed.">        for (Map&lt;String,Object&gt; notification : notifications){</span>
+<span class="nc bnc" id="L447" title="All 2 branches missed.">            for (Signalement signalement1 : obtenirSignalements()){</span>
+<span class="nc bnc" id="L448" title="All 2 branches missed.">                if (signalement1.toString().equals(notification.get(&quot;Signalement&quot;))){</span>
+<span class="nc" id="L449">                    signalement = signalement1;</span>
+                }
+<span class="nc" id="L451">            }</span>
+<span class="nc" id="L452">            descriptif = notification.get(&quot;Descriptif&quot;).toString();</span>
+<span class="nc" id="L453">            date = notification.get(&quot;Date&quot;).toString();</span>
+<span class="nc" id="L454">            profil = notification.get(&quot;Profil&quot;).toString();</span>
+<span class="nc" id="L455">            NotificationSignalement txt = new NotificationSignalement(signalement,descriptif);</span>
+<span class="nc" id="L456">            txt.setProfil(Profils.valueOf(profil));</span>
+<span class="nc" id="L457">            txt.setDate(date);</span>
+<span class="nc" id="L458">            notifs.add(txt);</span>
+<span class="nc" id="L459">        }</span>
+<span class="nc" id="L460">        return notifs;</span>
+    }
+
+    /**
+     * Cette methode permet de convertir des elements du fichier JSON dans la classe NotificationProjet.
+     * @return Une liste de notifications.
+     * @throws IOException si le fichier JSON est introuvable.
+     **/
+
+    private static List&lt;NotificationProjet&gt; convertJsonToNotifications2() throws IOException{
+<span class="nc" id="L470">        List&lt;Map&lt;String,Object&gt;&gt; notifications = Server.chargerNotificationsProjets();</span>
+
+<span class="nc" id="L472">        Projet projet = null;</span>
+        String descriptif,date,profil;
+<span class="nc" id="L474">        List&lt;NotificationProjet&gt; notifs = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L475" title="All 2 branches missed.">        for (Map&lt;String,Object&gt; notification : notifications){</span>
+<span class="nc bnc" id="L476" title="All 2 branches missed.">            for (Candidature candidature : obtenirCandidatures()){</span>
+<span class="nc bnc" id="L477" title="All 2 branches missed.">                if (candidature.getTitre().equalsIgnoreCase(notification.get(&quot;Projet&quot;).toString())){</span>
+<span class="nc" id="L478">                    projet = new Projet(candidature);</span>
+                }
+<span class="nc" id="L480">            }</span>
+<span class="nc" id="L481">            descriptif = notification.get(&quot;Descriptif&quot;).toString();</span>
+<span class="nc" id="L482">            date = notification.get(&quot;Date&quot;).toString();</span>
+<span class="nc" id="L483">            profil = notification.get(&quot;Profil&quot;).toString();</span>
+<span class="nc" id="L484">            NotificationProjet txt = new NotificationProjet(projet,descriptif);</span>
+<span class="nc" id="L485">            txt.setProfil(Profils.valueOf(profil));</span>
+<span class="nc" id="L486">            txt.setDate(date);</span>
+<span class="nc" id="L487">            notifs.add(txt);</span>
+<span class="nc" id="L488">        }</span>
+<span class="nc" id="L489">        return notifs;</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>

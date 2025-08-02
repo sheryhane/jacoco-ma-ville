@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Candidature.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">maVille</a> &gt; <a href="index.source.html" class="el_package">ca.udem.maville</a> &gt; <span class="el_source">Candidature.java</span></div><h1>Candidature.java</h1><pre class="source lang-java linenums">package ca.udem.maville;
+
+import java.time.LocalDate;
+
+/**
+    * Représente une candidature soumise par un prestataire pour proposer un projet.
+    * Une candidature contient les détails du projet proposé tels que le titre,
+    * les problèmes à résoudre, le type de travaux, le lieu, les dates et le coût estimé.
+    */
+
+public class Candidature {
+
+    /** Titre du projet proposé. */
+    private String titre;
+
+    /** les Problèmes ciblés par le projet. */
+    private String probleme;
+
+    /** Description détaillée du projet. */
+    private String description;
+
+    /** Type de travaux proposés*/
+    private TypeTravaux typeTravaux;
+
+    /** Lieu où les travaux auront lieu. */
+    private String lieu;
+
+    /** Date prévue de début du projet. */
+    private LocalDate debut;
+
+    /** Date prévue de fin du projet. */
+    private LocalDate fin;
+
+    /** Coût estimé du projet. */
+    private String cout;
+
+    /** Numéro d’entreprise du prestataire ayant soumis la candidature. */
+    private String numero;
+
+    /** Statut actuel de la candidature*/
+    private String statut;
+
+    
+
+    /**
+     * Constructeur principal pour initialiser une nouvelle candidature.
+     *
+     * @param titre Titre du projet
+     * @param probleme Problème ciblé
+     * @param description Description détaillée
+     * @param typeTravaux Type de travaux
+     * @param lieu Lieu des travaux
+     * @param debut Date de début prévue
+     * @param fin Date de fin prévue
+     * @param cout Coût estimé
+     */
+
+    public Candidature(String titre, String probleme, String description,TypeTravaux typeTravaux, String lieu,
+<span class="fc" id="L59">                       LocalDate debut,LocalDate fin, String cout){</span>
+
+<span class="fc" id="L61">        this.titre = titre;</span>
+<span class="fc" id="L62">        this.probleme = probleme;</span>
+<span class="fc" id="L63">        this.description = description;</span>
+<span class="fc" id="L64">        this.typeTravaux = typeTravaux;</span>
+<span class="fc" id="L65">        this.lieu = lieu;</span>
+<span class="fc" id="L66">        this.debut = debut;</span>
+<span class="fc" id="L67">        this.fin = fin;</span>
+<span class="fc" id="L68">        this.cout = cout;</span>
+<span class="fc" id="L69">    }</span>
+
+    /** Définit le numéro de l'entreprise du prestataire */
+    public void setNumero(String numero) {
+<span class="fc" id="L73">        this.numero = numero;</span>
+<span class="fc" id="L74">    }</span>
+
+    /** Définit le statut de la candidature */
+    public void setStatut(String statut) {
+<span class="nc" id="L78">        this.statut = statut;</span>
+<span class="nc" id="L79">    }</span>
+
+    /** @return le titre de la candidature */
+    public String getTitre() {
+<span class="fc" id="L83">        return titre;</span>
+    }
+
+    /**@return le problème ciblé par la candidature */
+    public String getProbleme() {
+<span class="fc" id="L88">        return probleme;</span>
+    }
+
+    /** @return la description de la candidature */
+    public String getDescription() {
+<span class="fc" id="L93">        return description;</span>
+    }
+
+    /** @return le type de travaux proposé */
+    public TypeTravaux getTypeTravaux() {
+<span class="fc" id="L98">        return typeTravaux;</span>
+    }
+
+    /** @return le lieu des travaux */
+    public String getLieu() {
+<span class="fc" id="L103">        return this.lieu;</span>
+    }
+
+    /** @return la date de début des travaux */
+    public LocalDate getDebut() {
+<span class="fc" id="L108">        return debut;</span>
+    }
+
+    /** @return la date de fin prévue */
+    public LocalDate getFin() {
+<span class="fc" id="L113">        return fin;</span>
+    }
+
+    /** @return le coût estimé */
+    public String getCout() {
+<span class="fc" id="L118">        return cout;</span>
+    }
+
+    /** @return le numéro d'entreprise du prestataire */
+    public String getNumero() {
+<span class="fc" id="L123">        return numero;</span>
+    }
+
+    @Override
+    public String toString() {
+<span class="fc" id="L128">        return &quot;Candidature : \n&quot; +</span>
+                &quot;Titre du projet : &quot; + titre + &quot;\n&quot;+
+                &quot;Problèmes ciblés : &quot; + probleme + &quot;\n&quot; +
+                &quot;Description du projet : &quot; + description + &quot;\n&quot; +
+<span class="fc" id="L132">                &quot;Type de travaux : &quot; + typeTravaux.toString() + &quot;\n&quot; +</span>
+                &quot;Lieu du projet : &quot; + lieu + &quot;\n&quot; +
+                &quot;Date de début : &quot; + debut + &quot;\n&quot; +
+                &quot;Date de fin : &quot; + fin + &quot;\n&quot; +
+                &quot;Coût estimé : &quot; + cout + &quot;\n&quot; +
+                &quot;Statut de la candidature : &quot; + statut + &quot;\n&quot; +
+                &quot;Numéro d'entreprise du prestataire : &quot; + numero + &quot;\n&quot;;
+    }
+
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>

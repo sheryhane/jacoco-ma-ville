@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Signalement.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">maVille</a> &gt; <a href="index.source.html" class="el_package">ca.udem.maville</a> &gt; <span class="el_source">Signalement.java</span></div><h1>Signalement.java</h1><pre class="source lang-java linenums">package ca.udem.maville;
+
+import java.util.Random;
+
+/**
+ * Représente un signalement qui a été fait par un résident.
+ */
+public class Signalement {
+    private String lieu;
+    private String description;
+    private String coordonnees;
+    private String priorite;
+    private Resident resident;
+
+    /**
+     * Crée un nouveau signalement avec des informations de base.
+     * La priorité peut être affectée plus tard.
+     *
+     * @param resident Le résident ayant soumis le signalement.
+     * @param lieu Le lieu où le problème est observé.
+     * @param description La description du problème signalé.
+     */
+<span class="fc" id="L23">    public Signalement(Resident resident, String lieu, String description){</span>
+<span class="fc" id="L24">        this.lieu = lieu;</span>
+<span class="fc" id="L25">        this.description = description;</span>
+<span class="fc" id="L26">        this.coordonnees = resident.getResidence();</span>
+<span class="fc" id="L27">        this.resident = resident;</span>
+<span class="fc" id="L28">    }</span>
+
+    /** Définit la priorité donnée au signelement de façon aléatoire */
+    public void affectPriority(){
+<span class="fc" id="L32">        String[] priority = new String[]{&quot;Priorité : Faible&quot;,&quot;Priorité : Modérée&quot;,&quot;Priorité : Élevée&quot;};</span>
+<span class="fc" id="L33">        Random random = new Random();</span>
+<span class="fc" id="L34">        this.priorite = priority[random.nextInt(priority.length)];</span>
+<span class="fc" id="L35">    }</span>
+
+    /**
+     * Définit manuellement la priorité du signalement.
+     *
+     * @param priorite La chaîne représentant la priorité à affecter.
+     */
+    public void setPriorite(String priorite) {
+<span class="nc" id="L43">        this.priorite = priorite;</span>
+<span class="nc" id="L44">    }</span>
+
+    /**
+     * @return La description du signalement.
+     */
+    public String getDescription() {
+<span class="nc" id="L50">        return description;</span>
+    }
+
+    /**
+     * @return La priorité affectée au signalement.
+     */
+    public String getPriorite() {
+<span class="fc" id="L57">        return priorite;</span>
+    }
+
+    /**
+     * @return Le lieu du signalement.
+     */
+    public String getLieu() {
+<span class="nc" id="L64">        return lieu;</span>
+    }
+
+    /**
+     * @return Le résident ayant effectué le signalement.
+     */
+    public Resident getResident() {
+<span class="nc" id="L71">        return resident;</span>
+    }
+
+    /**
+     * @return La représentation textuelle du signalement: inclut détails du problème et la priorité.
+     */
+    @Override
+    public String toString() {
+
+<span class="pc bpc" id="L80" title="1 of 2 branches missed.">        String prioriteAffichee = (priorite != null) ? priorite : &quot;Priorité : Non spécifiée&quot;;</span>
+<span class="fc" id="L81">        return &quot;\nSignalement : \n&quot; +</span>
+                &quot;Lieu du problème : &quot; + lieu + &quot;\n&quot;+
+                &quot;Description du problème : \n&quot; + description + &quot;\n&quot; +
+                &quot;Coordonnées du resident ayant deposé la requête  : &quot; + coordonnees + &quot;\n&quot; +
+                prioriteAffichee + &quot;\n&quot;;
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.10.202304240956</span></div></body></html>
